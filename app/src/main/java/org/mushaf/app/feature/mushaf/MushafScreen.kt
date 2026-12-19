@@ -245,7 +245,10 @@ fun MushafScreen(
         val perItem = if (spread) 2 else 1
         val count = if (spread) PAGES / 2 else PAGES
         // A new pager when one page becomes two or back: its saved place counts in spreads or in pages.
-        val pager = key(perItem) { rememberPagerState(initialPage = (reader.page.value - 1) / perItem) { count } }
+        // The saved page read through collectAsState, as ComposableStateFlowValueDetector asks
+        // (https://raw.githubusercontent.com/androidx/androidx/androidx-main/compose/runtime/runtime-lint/src/main/java/androidx/compose/runtime/lint/ComposableStateFlowValueDetector.kt).
+        val savedPage by reader.page.collectAsState()
+        val pager = key(perItem) { rememberPagerState(initialPage = (savedPage - 1) / perItem) { count } }
         // Pinched closer: the page shown grows and moves under the finger; turning comes back at 1×.
         // From Compose's own drag state of the pager (collectIsDraggedAsState,
         // https://developer.android.com/develop/ui/compose/touch-input/user-interactions/handling-interactions).

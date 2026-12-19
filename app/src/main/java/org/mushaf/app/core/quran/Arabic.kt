@@ -65,7 +65,7 @@ object Arabic {
     fun words(text: String): List<String> = normalize(text).split(' ').filter { it.isNotEmpty() }
 
     /** True when [text] holds an Arabic letter. */
-    fun isArabic(text: String): Boolean = text.any { it in '؀'..'ۿ' || it in 'ݐ'..'ݿ' || it in 'ﭐ'..'﻿' }
+    fun isArabic(text: String): Boolean = text.any { it in '؀'..'ۿ' || it in 'ݐ'..'ݿ' || it in 'ﭐ'..Char(0xFEFF) }
 
     private fun isMark(c: Char): Boolean =
         c in 'ً'..'ٟ' || c == 'ٰ' || c in 'ۖ'..'ۭ' || c in 'ؐ'..'ؚ' ||

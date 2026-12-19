@@ -68,6 +68,7 @@ import kotlinx.coroutines.withContext
 import kotlinx.coroutines.Dispatchers
 import androidx.core.content.ContextCompat
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.graphics.Color
 import androidx.compose.runtime.DisposableEffect
 import androidx.activity.result.contract.ActivityResultContracts
@@ -165,6 +166,9 @@ fun IndexScreen(onBack: () -> Unit) {
     val recogniser: Recogniser = koinInject()
     val hearing by recite.state.collectAsState()
     val context = LocalContext.current
+    // Resources read through LocalResources, as LocalContextResourcesConfigurationReadDetector asks
+    // (https://raw.githubusercontent.com/androidx/androidx/androidx-main/compose/ui/ui-lint/src/main/java/androidx/compose/ui/lint/LocalContextResourcesConfigurationReadDetector.kt#LocalContextGetResourceValueCall).
+    val resources = LocalResources.current
     val gate = rememberVoiceGate()
     val scope = rememberCoroutineScope()
     var heard by remember { mutableStateOf<Pair<String, List<Found>>?>(null) }
@@ -181,7 +185,7 @@ fun IndexScreen(onBack: () -> Unit) {
                 haptics.reject()
                 return@hear
             }
-            finding = context.getString(R.string.finding_ayah)
+            finding = resources.getString(R.string.finding_ayah)
             scope.launch {
                 val ayat = quran.ayat()
                 val hits = withContext(Dispatchers.Default) {

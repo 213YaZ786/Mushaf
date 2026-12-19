@@ -26,6 +26,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.toClipEntry
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
@@ -91,6 +92,9 @@ fun AyahSheet(
 ) {
     val quran: Quran = koinInject()
     val context = LocalContext.current
+    // Resources read through LocalResources, as LocalContextResourcesConfigurationReadDetector asks
+    // (https://raw.githubusercontent.com/androidx/androidx/androidx-main/compose/ui/ui-lint/src/main/java/androidx/compose/ui/lint/LocalContextResourcesConfigurationReadDetector.kt#LocalContextGetResourceValueCall).
+    val resources = LocalResources.current
     val clipboard = LocalClipboard.current
     val scope = rememberCoroutineScope()
     val haptics = rememberHaptics()
@@ -231,7 +235,7 @@ fun AyahSheet(
                             val card = withContext(Dispatchers.Default) {
                                 AyahCard.draw(withNumber.ifEmpty { arabic }, font, meaning.takeIf { how == 0 }, reference, colors)
                             }
-                            AyahCard.share(context, card, context.getString(R.string.share_caption, reference))
+                            AyahCard.share(context, card, resources.getString(R.string.share_caption, reference))
                         }
                     },
                     onDismiss = { sharing = false }

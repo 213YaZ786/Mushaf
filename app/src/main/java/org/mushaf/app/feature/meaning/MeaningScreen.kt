@@ -113,7 +113,7 @@ fun MeaningScreen(
             text = {
                 Text(
                     if (tag.isEmpty()) stringResource(R.string.voice_none)
-                    else stringResource(R.string.voice_missing, java.util.Locale.forLanguageTag(tag).getDisplayLanguage(java.util.Locale.getDefault()))
+                    else stringResource(R.string.voice_missing, java.util.Locale.forLanguageTag(tag).getDisplayLanguage(androidx.compose.ui.platform.LocalConfiguration.current.locales[0]))
                 )
             },
             confirmButton = {

@@ -61,6 +61,8 @@ class UpdateNotice(private val context: Context, private val version: String) {
 
     private fun post(note: android.app.Notification) {
         if (!notifications.areNotificationsEnabled()) return
+        // The permission check before notify (https://raw.githubusercontent.com/android/snippets/main/compose/snippets/src/main/java/com/example/compose/snippets/notifications/NotificationsSnippets.kt#showNotification).
+        if (androidx.core.app.ActivityCompat.checkSelfPermission(context, android.Manifest.permission.POST_NOTIFICATIONS) != android.content.pm.PackageManager.PERMISSION_GRANTED) return
         runCatching { notifications.notify(ID, note) }
     }
 

@@ -107,7 +107,7 @@ fun OfflineScreen(onBack: () -> Unit) {
                 for (r in Recitations.of(settings.riwayah)) PackRow(Pack.Recitation(r.id), r.label(), stringResource(R.string.surahs_size))
             }
             Section(stringResource(R.string.tafsir)) {
-                for (b in Tafsir.BOOKS) PackRow(Pack.TafsirBook(b.id), b.name, stringResource(R.string.tafsir_book_size, java.util.Locale.forLanguageTag(b.language).getDisplayLanguage(java.util.Locale.getDefault()).replaceFirstChar { it.titlecase() }))
+                for (b in Tafsir.BOOKS) PackRow(Pack.TafsirBook(b.id), b.name, stringResource(R.string.tafsir_book_size, java.util.Locale.forLanguageTag(b.language).getDisplayLanguage(androidx.compose.ui.platform.LocalConfiguration.current.locales[0]).replaceFirstChar { it.titlecase() }))
             }
             Spacer(Modifier.height(24.dp))
             Spacer(Modifier.windowInsetsBottomHeight(WindowInsets.navigationBars))

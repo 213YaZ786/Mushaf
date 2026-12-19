@@ -175,7 +175,9 @@ private fun DaysRead() {
     val store: SettingsStore = koinInject()
     val settings by store.settings.collectAsState()
     val today = remember { java.time.LocalDate.now().toEpochDay() }
-    val locale = java.util.Locale.getDefault()
+    // The locale read from LocalConfiguration, as NonObservableLocaleDetector asks, so a language change redraws
+    // (https://raw.githubusercontent.com/androidx/androidx/androidx-main/compose/ui/ui-lint/src/main/java/androidx/compose/ui/lint/NonObservableLocaleDetector.kt).
+    val locale = androidx.compose.ui.platform.LocalConfiguration.current.locales[0]
     val firstDay = remember(locale) { java.time.temporal.WeekFields.of(locale).firstDayOfWeek.value }
     val weeks = remember(today, firstDay) { Days.calendar(today, 5, firstDay) }
     val read = settings.readDays.toHashSet()
