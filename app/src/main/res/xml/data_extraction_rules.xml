@@ -1,7 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Same as backup_rules.xml: what the reader made, not what can be fetched again. -->
 <data-extraction-rules>
-    <cloud-backup>
+    <!-- Notes and the children's names go to the cloud only encrypted by the phone (a screen lock is set):
+         https://developer.android.com/identity/data/autobackup -->
+    <cloud-backup disableIfNoEncryptionCapabilities="true">
         <include domain="file" path="settings.json" />
         <include domain="file" path="marks.json" />
         <include domain="file" path="hifz.json" />

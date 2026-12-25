@@ -47,6 +47,9 @@ class PageFonts(private val context: Context, private val sources: Sources, priv
 
     private val families = ConcurrentHashMap<String, FontFamily>()
     private val running = ConcurrentHashMap.newKeySet<String>()
+
+    /** The copies that could not be made (no room, no such palette): the font itself is used. */
+    private val plain = ConcurrentHashMap.newKeySet<String>()
     private val gate = Semaphore(3)
 
     private val hashes: Map<String, String> by lazy {
@@ -81,23 +84,27 @@ class PageFonts(private val context: Context, private val sources: Sources, priv
         val key = "${script.name}/$page" + if (night) "/dark" else if (day != null) "/day$day" else ""
         families[key]?.let { return it }
         val f = file(script, page)
-        if (f.exists() && f.length() > 0) {
-            val use = when {
-                night -> runCatching { darkCopy(f, page) }.getOrNull() ?: f
-                day != null -> runCatching { dayCopy(f, page, day) }.getOrNull() ?: f
-                else -> f
-            }
-            return runCatching { FontFamily(Font(use)) }.getOrNull()?.also { families[key] = it }
-                ?: run { f.delete(); null }
+        if (!f.exists() || f.length() == 0L) {
+            fetch(script, page)
+            return null
         }
-        fetch(script, page)
-        return null
+        // The copy [darkCopy] or [dayCopy] makes, when the page needs one.
+        val copy = (if (night) "dark" else day?.let { "day/${it.toString(16)}" })?.let { File(dir(Script.TAJWEED), "$it/p$page.ttf") }
+        if (copy != null && key !in plain && (!copy.exists() || copy.length() != f.length())) {
+            // The copy of a whole font is made off the main thread: the page waits as for a font on its way.
+            fetch(script, page, key) { if (day != null) dayCopy(f, page, day) else darkCopy(f, page) }
+            return null
+        }
+        val use = copy?.takeIf { key !in plain } ?: f
+        // A font kept before its table was repaired is repaired now; one repaired stays as it is.
+        return runCatching { muteHdmx(use); FontFamily(Font(use)) }.getOrNull()?.also { families[key] = it }
+            ?: run { f.delete(); null }
     }
 
-    /** Fetches the fonts of [pages] ahead of time, the ones next to the page being read. */
-    fun prefetch(script: Script, pages: Iterable<Int>) {
+    /** Fetches the fonts of [pages] ahead of time, the ones next to the page being read, with their copy for [dark] or [ground]. */
+    fun prefetch(script: Script, pages: Iterable<Int>, dark: Boolean = false, ground: Int? = null) {
         if (script == Script.HAFS) return
-        pages.filter { it in 1..604 }.forEach { if (!has(script, it)) fetch(script, it) }
+        pages.filter { it in 1..604 }.forEach { if (!has(script, it)) fetch(script, it) else if (script == Script.TAJWEED) family(script, it, dark, ground) }
     }
 
     /** How many pages of [script] are kept on the phone. */
@@ -109,12 +116,15 @@ class PageFonts(private val context: Context, private val sources: Sources, priv
         _arrived.update { it + 1 }
     }
 
-    private fun fetch(script: Script, page: Int) {
-        val key = "${script.name}/$page"
+    /** Gets the page's font, or makes its [copy] ([key]), in the background. */
+    private fun fetch(script: Script, page: Int, key: String = "${script.name}/$page", copy: (() -> File)? = null) {
         if (!running.add(key)) return
         scope.launch(Dispatchers.IO) {
             try {
-                gate.withPermit { get(script, page) }
+                if (copy == null) gate.withPermit { get(script, page) } else {
+                    if (runCatching(copy).isFailure) plain += key
+                    _arrived.update { it + 1 }
+                }
             } catch (_: Exception) {
                 // Offline or refused: the page stays in the Hafs font, and
                 // is asked again the next time it is shown.
@@ -134,8 +144,8 @@ class PageFonts(private val context: Context, private val sources: Sources, priv
         for (template in places) {
             try {
                 val target = file(script, page)
-                Net.download(template.replace("{page}", page.toString()), target, maxBytes = 4L shl 20, sha256 = sha)
-                muteHdmx(target)
+                // Repaired before it takes its name: a font that has its name is a font to draw with.
+                Net.download(template.replace("{page}", page.toString()), target, maxBytes = 4L shl 20, sha256 = sha, finish = ::muteHdmx)
                 _arrived.update { it + 1 }
                 return@withContext
             } catch (e: Exception) {

@@ -1,6 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Quran terms (juz, hizb, tafsir) are kept as they are. -->
 <resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="Typos">
+    <string name="tafsir_covers">Ajeti %1$s</string>
+    <string name="tafsir_none">U ovoj knjizi nema ništa o ovom ajetu.</string>
+    <string name="file_unreadable">Dio vaših podataka nije pročitan. Ostavljen je sa strane na telefonu, a kopija ga vraća.</string>
+    <string name="file_not_saved">Vaše posljednje promjene nisu sačuvane. Oslobodite mjesto na telefonu i ostanite u aplikaciji.</string>
     <string name="read_meaning_aloud">Pročitaj značenje naglas</string>
     <string name="voice_missing">Telefon nema glas za: %1$s. Možete ga dodati u postavkama pretvaranja teksta u govor.</string>
     <string name="voice_none">Telefon nema pretvaranje teksta u govor. Možete ga instalirati u postavkama.</string>

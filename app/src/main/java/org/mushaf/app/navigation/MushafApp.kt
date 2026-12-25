@@ -40,8 +40,15 @@ import org.mushaf.app.feature.about.AboutScreen
 import org.mushaf.app.feature.index.IndexScreen
 import org.mushaf.app.feature.mushaf.MushafScreen
 import org.mushaf.app.feature.settings.SettingsScreen
+import androidx.compose.material3.Text
+import androidx.compose.ui.res.stringResource
+import org.mushaf.app.R
+import org.mushaf.app.core.common.FileTrouble
+import org.mushaf.app.core.common.KeptFiles
+import org.mushaf.app.ui.component.BoldButton
 import org.mushaf.app.ui.component.SafePlayer
 import org.mushaf.app.ui.component.UpdatePrompt
+import org.mushaf.app.ui.component.ZoneAlertDialog
 
 private object Routes {
     const val MUSHAF = "mushaf"
@@ -196,6 +203,16 @@ fun MushafApp() {
             ReadableScroll { AboutScreen(onBack = { navController.popBackStack() }, onGuide = { navController.navigate(Routes.WELCOME) }) }
         }
     }
+    // A file of the reader's that could not be read or written is said, with the way out.
+    val kept: KeptFiles = koinInject()
+    val trouble by kept.trouble.collectAsState()
+    trouble?.let {
+        ZoneAlertDialog(
+            onDismissRequest = kept::told,
+            text = { Text(stringResource(if (it == FileTrouble.UNREADABLE) R.string.file_unreadable else R.string.file_not_saved)) },
+            confirmButton = { BoldButton(onClick = kept::told) { Text(stringResource(R.string.ok)) } }
+        )
+    }
     // After the NavHost, so it takes the back gesture before the NavHost's own.
     PlainBack(navController)
     if (!BuildConfig.DEBUG && settings.welcomeSeen) {
@@ -206,8 +223,7 @@ fun MushafApp() {
         // recitation (or its meaning read aloud) plays, a word sounds, the reader recites, or a
         // SafePlayer plays. Read from StateFlow.value, safe from any thread.
         UpdatePrompt(settings.updates, BuildConfig.VERSION_NAME, busy = {
-            val heard = listen.state.value
-            heard.playing || heard.meaning || recite.state.value.listening ||
+            listen.state.value.busy || recite.state.value.listening ||
                 wordAudio.sound.value?.playing == true || SafePlayer.anyPlaying()
         })
     }

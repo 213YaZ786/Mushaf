@@ -41,7 +41,7 @@
 5	29:33:8	w	وَضَاقَ	ﱬ	وضاق	and felt straitened	waḍāqa
 5	29:33:9	w	بِهِمۡ	ﱭ	بهم	for them	bihim
 5	29:33:10	w	ذَرۡعٗاۖ	ﱮﱯ	ذرعا	(and) uneasy	dharʿan
-5	29:33:11	w	وَقَالُواْ	ﱰ	وقالوا	And they said	waqālū
+6	29:33:11	w	وَقَالُواْ	ﱰ	وقالوا	And they said	waqālū
 6	29:33:12	w	لَا	ﱱ	لا	(Do) not	lā
 6	29:33:13	w	تَخَفۡ	ﱲ	تخف	fear	takhaf
 6	29:33:14	w	وَلَا	ﱳ	ولا	and (do) not	walā

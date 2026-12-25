@@ -46,6 +46,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
@@ -297,13 +298,15 @@ fun MushafScreen(
         // Where the page was last taken, as a fraction of its height: low by default, the corner.
         var grab by remember { mutableFloatStateOf(0.9f) }
 
-        // The page shown is remembered; the fonts of the pages around it are fetched ahead.
+        // The page shown is remembered; the fonts of the pages around it are fetched ahead, for the ground of now (null: dark).
+        val fontGround by rememberUpdatedState(dayGround)
         LaunchedEffect(pager, perItem) {
             snapshotFlow { pager.currentPage }.distinctUntilChanged().collect { item ->
                 val first = item * perItem + 1
-                reader.shown(first)
+                // A page left on screen while another is asked for is only passed: neither the place nor the khatmah moves.
+                if (!reader.shown(first, perItem)) return@collect
                 khatmah.shown(first + perItem - 1, perItem)
-                fonts.prefetch(settings.script, (first - 2)..(first + perItem + 2))
+                fonts.prefetch(settings.script, (first - 2)..(first + perItem + 2), fontGround == null, fontGround)
             }
         }
         // The page follows the voice.
@@ -400,22 +403,11 @@ fun MushafScreen(
                         org.mushaf.app.feature.listen.ListenStrip { haptics.tick(); unfolded = true; touched++ }
                     }
                     val s = session
-                    AnimatedVisibility(
-                        // Hidden with the rest of the glass by a tap on the page, so the lesson's lines show whole.
-                        visible = s != null && opened == null && chrome,
-                        enter = fadeIn() + slideInVertically { it / 2 },
-                        exit = fadeOut() + slideOutVertically { it / 2 }
-                    ) {
-                        var last by remember { mutableStateOf(s) }
-                        s?.let { last = it }
-                        val shownSession = last
-                        if (shownSession != null) {
-                            val pageWords by produceState(emptyList<Word>(), current, perItem) {
-                                value = (current until current + perItem).flatMap { quran.page(it).words }
-                            }
-                            HifzPane(shownSession, pageWords)
-                        }
+                    val pageWords by produceState(emptyList<Word>(), s != null, current, perItem) {
+                        if (s != null) value = (current until current + perItem).flatMap { quran.page(it).words }
                     }
+                    // Hidden with the rest of the glass by a tap on the page, so the lesson's lines show whole.
+                    HifzPane(s, pageWords, visible = s != null && opened == null && chrome)
                 }
                 AnimatedVisibility(
                     visible = chrome && opened == null && !legend && !khatmahOpen && !heard.active && session == null,

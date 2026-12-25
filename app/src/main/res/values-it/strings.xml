@@ -1,6 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Quran terms (juz, hizb, tafsir) are kept as they are. -->
 <resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="Typos">
+    <string name="tafsir_covers">Versetti %1$s</string>
+    <string name="tafsir_none">Questo libro non ha nulla su questo versetto.</string>
+    <string name="file_unreadable">Una parte dei tuoi dati non è stata letta. È messa da parte sul telefono, e un backup la riporta.</string>
+    <string name="file_not_saved">Le ultime modifiche non sono state salvate. Libera spazio sul telefono e resta nell\'app.</string>
     <string name="read_meaning_aloud">Leggi il significato ad alta voce</string>
     <string name="voice_missing">Il telefono non ha una voce per: %1$s. Puoi aggiungerne una nelle impostazioni di sintesi vocale.</string>
     <string name="voice_none">Il telefono non ha la sintesi vocale. Puoi installarne una nelle impostazioni.</string>

@@ -3,6 +3,7 @@ package org.mushaf.app.data.quran
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import org.mushaf.app.core.quran.AyahKey
 import org.mushaf.app.core.quran.Riwayah
 import org.mushaf.app.data.hifz.Hifz
 import org.mushaf.app.data.marks.Marks
@@ -40,13 +41,16 @@ class Riwayat(
         session.stop()
         // The passage being read, numbered as Hafs, before the change.
         val here = quran.hafsKeys(quran.firstAyah(reader.page.value)).first()
-        settings.update { it.copy(riwayah = to) }
+        // The ayah heard last too: its number is another ayah's in the other riwayah.
+        val heard = settings.current.lastHeard?.let { AyahKey.parse(it) }?.let { quran.hafsKeys(it).first() }
+            ?.let { if (to == Riwayah.WARSH) quran.warshKey(it) else it }
+        settings.update { it.copy(riwayah = to, lastHeard = heard?.toString()) }
         marks.use(to)
         hifz.use(to)
         val there = if (to == Riwayah.WARSH) quran.warshKey(here) else here
         val page = quran.pageOf(there)
-        reader.shown(page)
         reader.go(page)
+        reader.shown(page)
         _announced.value = to
     }
 }

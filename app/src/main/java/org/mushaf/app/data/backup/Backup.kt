@@ -1,16 +1,21 @@
 package org.mushaf.app.data.backup
 
-import android.content.Context
-import java.io.File
-import java.io.InputStream
-import java.io.OutputStream
+import android.content.ContentResolver
+import android.net.Uri
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.KSerializer
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.builtins.MapSerializer
+import kotlinx.serialization.builtins.SetSerializer
+import kotlinx.serialization.builtins.serializer
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonElement
-import org.mushaf.app.core.common.writeTextAtomically
+import org.mushaf.app.core.common.KeptFiles
+import org.mushaf.app.data.play.Star
+import org.mushaf.app.feature.hifz.HifzSession
+import org.mushaf.app.feature.listen.Listen
+import org.mushaf.app.feature.mushaf.Reader
 import org.mushaf.app.data.hifz.Hifz
 import org.mushaf.app.data.hifz.HifzFile
 import org.mushaf.app.data.khatmah.Khatmah
@@ -35,12 +40,16 @@ data class BackupFile(val format: String, val version: Int, val made: Long, val 
  * refuses the file.
  */
 class Backup(
-    private val context: Context,
+    private val resolver: ContentResolver,
+    private val kept: KeptFiles,
     private val settings: SettingsStore,
     private val marks: Marks,
     private val hifz: Hifz,
     private val khatmah: Khatmah,
-    private val stars: Stars
+    private val stars: Stars,
+    private val listen: Listen,
+    private val session: HifzSession,
+    private val reader: Reader
 ) {
     private val json = Json { ignoreUnknownKeys = true; encodeDefaults = true }
 
@@ -52,22 +61,27 @@ class Backup(
         "hifz.json" to HifzFile.serializer(),
         "hifz-warsh.json" to HifzFile.serializer(),
         "khatmah.json" to KhatmahPlan.serializer(),
-        "children.json" to Children.serializer()
+        "children.json" to Children.serializer(),
+        // The stars won before there were children, the first child's as long as children.json is not there.
+        "stars.json" to MapSerializer(Int.serializer(), SetSerializer(Star.serializer()))
     )
 
-    /** Writes the backup to [out]: the files there are, as they are. */
-    suspend fun write(out: OutputStream) = withContext(Dispatchers.IO) {
-        val files = parts.keys.mapNotNull { name ->
-            val f = File(context.filesDir, name)
-            if (!f.exists()) null else runCatching { name to json.parseToJsonElement(f.readText()) }.getOrNull()
+    /**
+     * Writes the backup to [uri]: the files there are, what waits to be written included. "wt": a longer file already
+     * there is emptied first, else its tail stays after the backup and the restore refuses it.
+     */
+    suspend fun write(uri: Uri) = withContext(Dispatchers.IO) {
+        val files = parts.mapNotNull { (name, serializer) ->
+            kept.loadFromDisk(name) { text -> json.parseToJsonElement(text).also { json.decodeFromJsonElement(serializer, it) } }
+                ?.let { name to it }
         }.toMap()
         val text = json.encodeToString(BackupFile.serializer(), BackupFile(FORMAT, 1, System.currentTimeMillis(), files))
-        out.use { it.write(text.toByteArray()) }
+        resolver.openOutputStream(uri, "wt")!!.use { it.write(text.toByteArray()) }
     }
 
-    /** Reads a backup from [input] and puts it in place; false when it is not one, then nothing changes. */
-    suspend fun read(input: InputStream): Boolean = withContext(Dispatchers.IO) {
-        val text = input.use { stream ->
+    /** Reads a backup from [uri] and puts it in place; false when it is not one, then nothing changes. */
+    suspend fun read(uri: Uri): Boolean = withContext(Dispatchers.IO) {
+        val text = resolver.openInputStream(uri)!!.use { stream ->
             val out = java.io.ByteArrayOutputStream()
             val buffer = ByteArray(64 shl 10)
             while (true) {
@@ -86,7 +100,9 @@ class Backup(
             runCatching { json.decodeFromJsonElement(serializer, element) }.getOrNull() ?: return@withContext false
             element.toString()
         }
-        for ((name, content) in checked) File(context.filesDir, name).writeTextAtomically(content)
+        // What plays and the hifz session write as they go: stopped first, else they write over what is restored.
+        withContext(Dispatchers.Main) { listen.stop(); session.stop() }
+        kept.replace(checked)
         settings.reload()
         marks.use(settings.current.riwayah)
         marks.reload()
@@ -94,6 +110,8 @@ class Backup(
         hifz.reload()
         khatmah.reload()
         stars.reload()
+        // The mushaf goes to the backup's page, instead of writing over it the one it was left at.
+        reader.go(settings.current.page, restored = true)
         true
     }
 

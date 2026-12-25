@@ -28,6 +28,14 @@ OUT = os.path.join(ROOT, "app", "src", "main", "assets", "quran")
 CACHE = sys.argv[1] if len(sys.argv) > 1 else os.path.join(ROOT, "build", "quran-cache")
 FIELDS = "text_qpc_hafs,code_v2,line_number,page_number,location,text_imlaei_simple"
 
+# Five words the API puts at the end of the line before their own: (page, row) and the line it is printed on. Measured on
+# every line of the 604 pages, as the sum of its glyphs' advance widths in the print's own font
+# (static.qurancdn.com/fonts/quran/hafs/v2/ttf/pN.ttf): a right line is within 2.6 % of its page's median width; with
+# these words the line was 5 to 16 % too wide and the next one as much too short, and both are right once they are moved.
+# The same breaks in https://raw.githubusercontent.com/zonetecde/mushaf-layout/main/mushaf/page-177.json
+# (and page-400.json, page-589.json).
+LINES = {(27, "2:181:5"): 15, (177, "8:6:10"): 12, (400, "29:33:11"): 6, (443, "36:52:10"): 13, (589, "84:21:7"): 14}
+
 
 def get(url, path):
     path = os.path.join(CACHE, path)
@@ -87,6 +95,11 @@ def main():
             for w in v["words"]:
                 loc = w.get("location") or f"{v['verse_key']}:{w['position']}"
                 words.setdefault(loc, w)
+    for (page, row), line in LINES.items():
+        w = words.get(row)
+        if not w or (w["page_number"], w["line_number"]) != (page, line - 1):
+            sys.exit(f"{row} is no longer on page {page}, line {line - 1}: LINES is to be looked at again")
+        w["line_number"] = line
 
     def order(key):
         s_, a_ = key.split(":")

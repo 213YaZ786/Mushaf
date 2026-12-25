@@ -47,6 +47,7 @@ import org.mushaf.app.ui.theme.quranFont
 import org.mushaf.app.data.offline.Pack
 import org.mushaf.app.feature.offline.OfferDownload
 import org.mushaf.app.R
+import org.mushaf.app.core.net.Net
 import org.mushaf.app.core.quran.AyahKey
 import org.mushaf.app.data.quran.Quran
 import org.mushaf.app.data.quran.Tafsir
@@ -64,7 +65,8 @@ import org.mushaf.app.ui.icon.AppIcons
 
 private sealed interface Loaded {
     data object Waiting : Loaded
-    data class Text(val paragraphs: List<String>) : Loaded
+    /** Each text under the ayat it is for ([Tafsir.of]); none when the book has nothing on this ayah. */
+    data class Text(val texts: Map<String, List<String>>) : Loaded
     data object Failed : Loaded
 }
 
@@ -83,14 +85,15 @@ fun TafsirScreen(key: AyahKey, onBack: () -> Unit) {
     val book = Tafsir.BOOKS.firstOrNull { it.id == settings.tafsir } ?: Tafsir.BOOKS.first()
     val surah by produceState("", key.surah) { value = quran.surah(key.surah).title }
     val arabic by produceState("", key) {
-        value = quran.page(quran.pageOf(key)).words.filter { it.key == key }.joinToString(" ") { it.text }
+        value = quran.words(key).joinToString(" ") { it.text }
     }
     val loaded by produceState<Loaded>(Loaded.Waiting, key, book) {
         value = Loaded.Waiting
-        value = runCatching { Loaded.Text(tafsir.of(book, key)) }.getOrElse { Loaded.Failed }
+        value = runCatching { Loaded.Text(tafsir.of(book, key).filterValues { it.isNotEmpty() }) }
+            .getOrElse { if (it is Net.Missing) Loaded.Text(emptyMap()) else Loaded.Failed }
     }
 
-    val kept = remember(book, loaded) { tafsir.kept(book) }
+    val kept by produceState(114, book, loaded) { value = tafsir.kept(book) }
     OfferDownload(
         pack = Pack.TafsirBook(book.id),
         wanted = loaded is Loaded.Text && kept < 114,
@@ -133,10 +136,20 @@ fun TafsirScreen(key: AyahKey, onBack: () -> Unit) {
             when (val l = loaded) {
                 Loaded.Waiting -> Box(Modifier.fillMaxWidth().padding(32.dp), contentAlignment = Alignment.Center) { LoadingMark(size = 48.dp) }
                 Loaded.Failed -> EmptyZone(stringResource(R.string.not_available), stringResource(R.string.tafsir_failed), icon = AppIcons.MenuBook)
-                is Loaded.Text -> ZoneSurface(shape = RoundedCornerShape(24.dp), modifier = Modifier.fillMaxWidth()) {
+                is Loaded.Text -> if (l.texts.isEmpty()) {
+                    EmptyZone(stringResource(R.string.not_available), stringResource(R.string.tafsir_none), icon = AppIcons.MenuBook)
+                } else ZoneSurface(shape = RoundedCornerShape(24.dp), modifier = Modifier.fillMaxWidth()) {
                     CompositionLocalProvider(LocalLayoutDirection provides if (book.rtl) LayoutDirection.Rtl else LayoutDirection.Ltr) {
                         Column(Modifier.padding(18.dp)) {
-                            for (p in l.paragraphs) {
+                            for ((covers, text) in l.texts) for ((i, p) in text.withIndex()) {
+                                // One text for a group of ayat: which ones, above it.
+                                if (i == 0 && covers.isNotEmpty()) Text(
+                                    stringResource(R.string.tafsir_covers, covers),
+                                    style = MaterialTheme.typography.titleSmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    textAlign = TextAlign.Center,
+                                    modifier = Modifier.fillMaxWidth().padding(vertical = 5.dp)
+                                )
                                 val heading = p.startsWith("# ")
                                 Text(
                                     p.removePrefix("# "),

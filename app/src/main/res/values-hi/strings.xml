@@ -1,6 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Quran terms (juz, hizb, tafsir) are kept as they are. -->
 <resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="Typos">
+    <string name="tafsir_covers">आयतें %1$s</string>
+    <string name="tafsir_none">इस किताब में इस आयत पर कुछ नहीं है।</string>
+    <string name="file_unreadable">आपका कुछ डेटा पढ़ा नहीं जा सका। उसे फ़ोन पर अलग रखा गया है, और बैकअप उसे वापस लाता है।</string>
+    <string name="file_not_saved">आपके आख़िरी बदलाव सहेजे नहीं जा सके। फ़ोन पर जगह ख़ाली करें और ऐप में रहें।</string>
     <string name="read_meaning_aloud">अर्थ ज़ोर से पढ़ें</string>
     <string name="voice_missing">फ़ोन में इस भाषा की आवाज़ नहीं: %1$s। टेक्स्ट-टू-स्पीच सेटिंग्स में एक जोड़ सकते हैं।</string>
     <string name="voice_none">फ़ोन में टेक्स्ट-टू-स्पीच नहीं है। सेटिंग्स में एक इंस्टॉल कर सकते हैं।</string>

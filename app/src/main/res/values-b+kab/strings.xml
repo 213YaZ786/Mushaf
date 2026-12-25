@@ -1,6 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Quran terms (juz, hizb, tafsir) are kept as they are. -->
 <resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="Typos">
+    <string name="tafsir_covers">Tiyyatin %1$s</string>
+    <string name="tafsir_none">Adlis-a ur yesɛi ara ayen ɣef tayett-a.</string>
+    <string name="file_unreadable">Kra seg yisefka-ik ur yettwaɣer ara. Yettwasers di rrif deg tiliɣri, aḥraz ad t-id-yerr.</string>
+    <string name="file_not_saved">Ibeddilen-ik ineggura ur ttwaskelsen ara. Sireḥ amkan deg tiliɣri, qqim deg usnas.</string>
     <string name="read_meaning_aloud">Ɣer anamek s taɣect</string>
     <string name="voice_missing">Tiliɣri ur tesɛi taɣect i: %1$s. Tzemreḍ ad tt-ternuḍ deg yiɣewwaṛen n uḍris ɣer taɣect.</string>
     <string name="voice_none">Tiliɣri ur tesɛi aḍris ɣer taɣect. Tzemreḍ ad t-tesbeddeḍ deg yiɣewwaṛen.</string>

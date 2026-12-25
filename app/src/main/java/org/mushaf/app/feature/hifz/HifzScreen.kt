@@ -318,9 +318,9 @@ private fun Slipped(hifz: Hifz, session: HifzSession, onOpenMushaf: () -> Unit) 
     if (top.isEmpty()) return
     val rows by produceState<List<Triple<org.mushaf.app.data.hifz.Slip, String, Int>>>(emptyList(), top) {
         value = top.mapNotNull { s ->
-            val page = runCatching { quran.pageOf(s.key) }.getOrNull() ?: return@mapNotNull null
-            val word = quran.page(page).words.firstOrNull { it.key == s.key && it.position == s.position }?.text ?: return@mapNotNull null
-            Triple(s, word, page)
+            // The word with the page it is on: an ayah of Warsh can go on to the next one.
+            val part = quran.parts(s.key).firstOrNull { p -> p.words.any { it.position == s.position && !it.end } } ?: return@mapNotNull null
+            Triple(s, part.words.first { it.position == s.position }.text, part.page)
         }
     }
     Section(stringResource(R.string.words_slipped)) {

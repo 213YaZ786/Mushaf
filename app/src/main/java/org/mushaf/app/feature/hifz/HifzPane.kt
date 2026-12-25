@@ -4,6 +4,11 @@ import org.mushaf.app.R
 import org.mushaf.app.feature.recite.VoiceNotice
 import org.mushaf.app.feature.recite.rememberVoiceGate
 import androidx.compose.ui.res.stringResource
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -59,11 +64,18 @@ import org.mushaf.app.ui.icon.AppIcons
  * The session's controls on one pane of glass: how the words are hidden,
  * the next word shown, the lesson heard, and the end: the lesson known,
  * or the page graded. The similar ayat of the page are named, so the
- * reader is warned where memory tends to cross.
+ * reader is warned where memory tends to cross. The recitation heard is the
+ * session's, not the pane's: [visible] false, by a tap on the page, it goes
+ * on and the words show as they are said; it ends with the session ([now]
+ * null) or with the mushaf's screen.
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun HifzPane(session: Session, words: List<Word>, modifier: Modifier = Modifier) {
+fun HifzPane(now: Session?, words: List<Word>, visible: Boolean, modifier: Modifier = Modifier) {
+    // The session just over stays on the pane while it leaves.
+    var last by remember { mutableStateOf(now) }
+    now?.let { last = it }
+    val session = last ?: return
     val hifz: HifzSession = koinInject()
     val listen: Listen = koinInject()
     val quran: Quran = koinInject()
@@ -86,7 +98,8 @@ fun HifzPane(session: Session, words: List<Word>, modifier: Modifier = Modifier)
             if (heard == Heard.SKIPPED) hifz.slip(w) else hifz.reveal(w)
         }
     }
-    DisposableEffect(Unit) { onDispose { recite.reset() } }
+    val going = now != null
+    DisposableEffect(going) { onDispose { if (going) recite.reset() } }
     val haptics = rememberHaptics()
     val scope = rememberCoroutineScope()
     val keys = session.keys.filter { k -> words.any { it.key == k } }.sorted()
@@ -94,6 +107,8 @@ fun HifzPane(session: Session, words: List<Word>, modifier: Modifier = Modifier)
         value = keys.flatMap { k -> quran.similar(k).map { "$k ≈ $it" } }.take(4)
     }
 
+    // As the mushaf's other panes (https://developer.android.com/develop/ui/compose/animation/composables-modifiers#animatedvisibility).
+    AnimatedVisibility(visible, enter = fadeIn() + slideInVertically { it / 2 }, exit = fadeOut() + slideOutVertically { it / 2 }) {
     FloatingPane(shape = RoundedCornerShape(28.dp), modifier = modifier.widthIn(max = 560.dp).fillMaxWidth()) {
         Column(Modifier.padding(horizontal = 12.dp, vertical = 10.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -167,5 +182,6 @@ fun HifzPane(session: Session, words: List<Word>, modifier: Modifier = Modifier)
                 }
             }
         }
+    }
     }
 }

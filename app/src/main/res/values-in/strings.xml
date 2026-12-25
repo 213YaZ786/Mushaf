@@ -1,6 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Quran terms (juz, hizb, tafsir) are kept as they are. -->
 <resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="Typos">
+    <string name="tafsir_covers">Ayat %1$s</string>
+    <string name="tafsir_none">Kitab ini tidak membahas ayat ini.</string>
+    <string name="file_unreadable">Sebagian data Anda tidak dapat dibaca. Data itu disisihkan di ponsel, dan cadangan mengembalikannya.</string>
+    <string name="file_not_saved">Perubahan terakhir Anda tidak dapat disimpan. Kosongkan ruang di ponsel dan tetap di aplikasi.</string>
     <string name="read_meaning_aloud">Bacakan maknanya</string>
     <string name="voice_missing">Ponsel tidak punya suara untuk: %1$s. Anda bisa menambahkannya di pengaturan teks ke ucapan.</string>
     <string name="voice_none">Ponsel tidak punya teks ke ucapan. Anda bisa memasangnya di pengaturan.</string>

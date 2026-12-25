@@ -101,7 +101,7 @@ fun AyahSheet(
     val surah by produceState<String?>(null, word.key.surah) { value = quran.surah(word.key.surah).title }
     val meaning by produceState("", word.key) { value = quran.english(word.key) }
     val arabic by produceState("", word.key) {
-        value = quran.page(quran.pageOf(word.key)).words.filter { it.key == word.key && !it.end }.joinToString(" ") { it.text }
+        value = quran.words(word.key).filter { !it.end }.joinToString(" ") { it.text }
     }
     val reference = "${surah ?: ""} ${word.key}".trim()
     // An ayah of prostration (۩), as this riwayah's mushaf marks them.
@@ -123,7 +123,7 @@ fun AyahSheet(
     val dark = scheme.background.luminance() < 0.5f
     // The ayah with its number, as the card shows it.
     val withNumber by produceState("", word.key) {
-        value = quran.page(quran.pageOf(word.key)).words.filter { it.key == word.key }.joinToString(" ") { it.text }
+        value = quran.words(word.key).joinToString(" ") { it.text }
     }
     val words: WordAudio = koinInject()
     val sound by words.sound.collectAsState()

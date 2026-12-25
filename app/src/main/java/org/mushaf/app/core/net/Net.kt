@@ -50,6 +50,9 @@ object Net {
 
     class Refused(message: String) : IOException(message)
 
+    /** The server has nothing at this place (404, https://developer.android.com/reference/java/net/HttpURLConnection#HTTP_NOT_FOUND). */
+    class Missing(message: String) : IOException(message)
+
     /** The body of [url] as text, at most [maxBytes]. */
     fun text(url: String, maxBytes: Long = 8L shl 20): String = String(bytes(url, maxBytes), Charsets.UTF_8)
 
@@ -70,8 +73,10 @@ object Net {
     /**
      * Fetches [url] into [target]: whole, at most [maxBytes], with the
      * SHA-256 [sha256] when given. [progress] hears the bytes as they come.
+     * [finish] works on the file checked before it takes its name, so a file
+     * that has its name is finished.
      */
-    fun download(url: String, target: File, maxBytes: Long, sha256: String? = null, progress: (Long) -> Unit = {}) {
+    fun download(url: String, target: File, maxBytes: Long, sha256: String? = null, finish: (File) -> Unit = {}, progress: (Long) -> Unit = {}) {
         target.parentFile?.mkdirs()
         val part = File(target.parentFile, target.name + ".part")
         val conn = open(url)
@@ -89,6 +94,7 @@ object Net {
                 val got = digest.digest().joinToString("") { "%02x".format(it) }
                 if (!got.equals(sha256, ignoreCase = true)) throw Refused("fingerprint differs")
             }
+            finish(part)
             if (!part.renameTo(target)) throw IOException("could not keep the file")
         } finally {
             conn.disconnect()
@@ -131,7 +137,7 @@ object Net {
                 }
                 else -> {
                     conn.disconnect()
-                    throw IOException("HTTP $code")
+                    throw if (code == HttpURLConnection.HTTP_NOT_FOUND) Missing("HTTP $code") else IOException("HTTP $code")
                 }
             }
         }

@@ -7,8 +7,10 @@ plugins {
 
 android {
     namespace = "org.mushaf.app"
-    // 37 because Compose compiles against it.
-    compileSdk = 37
+    // Compose 1.13 and Material 3 1.5 need API 37.1 or newer: AGP 9's compileSdk spec with its minor level.
+    compileSdk {
+        version = release(37) { minorApiLevel = 2 }
+    }
 
     defaultConfig {
         applicationId = "org.mushaf.app"
@@ -83,6 +85,28 @@ android {
         noCompress += listOf("ttf")
     }
 
+    // Robolectric's setup (https://robolectric.org/getting-started/), with its JDK 17+ opens, as Dialer's app/build.gradle.kts.
+    testOptions {
+        unitTests {
+            isIncludeAndroidResources = true
+            isReturnDefaultValues = true
+            all {
+                it.maxHeapSize = "3072m"
+                it.jvmArgs(
+                    "--add-opens=java.base/java.lang=ALL-UNNAMED",
+                    "--add-opens=java.base/java.util=ALL-UNNAMED",
+                    "--add-opens=java.base/java.io=ALL-UNNAMED",
+                    "--add-opens=java.base/java.net=ALL-UNNAMED",
+                    "--add-opens=java.base/java.security=ALL-UNNAMED",
+                    "--add-opens=java.base/java.text=ALL-UNNAMED",
+                    "--add-opens=java.base/jdk.internal.access=ALL-UNNAMED",
+                    "--add-opens=java.desktop/java.awt.font=ALL-UNNAMED",
+                    "--add-opens=jdk.compiler/com.sun.tools.javac.api=ALL-UNNAMED"
+                )
+            }
+        }
+    }
+
     packaging {
         resources.excludes += setOf(
             "/META-INF/{AL2.0,LGPL2.1}",
@@ -125,11 +149,15 @@ dependencies {
     // Guava comes in transitively at 33.3.1-android (GHSA-xxph-c9ww-hj94): forced to the fixed release
     // with a dependency constraint (https://docs.gradle.org/current/userguide/dependency_constraints.html).
     constraints {
-        implementation("com.google.guava:guava:33.7.2-android") {
+        implementation("com.google.guava:guava:33.8.0-android") {
             because("GHSA-xxph-c9ww-hj94")
         }
     }
 
     debugImplementation(libs.androidx.compose.ui.tooling)
     testImplementation(libs.junit)
+    // The stores, the player and the service run on the JVM with Robolectric (https://robolectric.org/getting-started/),
+    // as Dialer's and Contacts' tests.
+    testImplementation(libs.robolectric)
+    testImplementation("androidx.test.ext:junit:1.3.0")
 }

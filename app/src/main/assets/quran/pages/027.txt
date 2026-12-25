@@ -118,7 +118,7 @@
 14	2:181:2	w	بَدَّلَهُۥ	ﲿ	بدله	changes it	baddalahu
 14	2:181:3	w	بَعۡدَ مَا	ﳀﳁ	بعدما	after what	baʿdamā
 14	2:181:4	w	سَمِعَهُۥ	ﳂ	سمعه	he (has) heard [it]	samiʿahu
-14	2:181:5	w	فَإِنَّمَآ	ﳃ	فانما	so only	fa-innamā
+15	2:181:5	w	فَإِنَّمَآ	ﳃ	فانما	so only	fa-innamā
 15	2:181:6	w	إِثۡمُهُۥ	ﳄ	اثمه	its sin	ith'muhu
 15	2:181:7	w	عَلَى	ﳅ	على	(would be) on	ʿalā
 15	2:181:8	w	ٱلَّذِينَ	ﳆ	الذين	those who	alladhīna

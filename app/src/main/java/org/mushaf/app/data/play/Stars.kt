@@ -1,13 +1,11 @@
 package org.mushaf.app.data.play
 
-import android.content.Context
-import java.io.File
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
-import org.mushaf.app.core.common.writeTextAtomically
+import org.mushaf.app.core.common.KeptFiles
 
 /** The three stars of a surah: heard whole, built word by word, recited from memory. */
 @Serializable
@@ -25,10 +23,7 @@ data class Children(val active: Int = 1, val list: List<Child> = listOf(Child(1)
  * in a small file on the phone. Stars won before there were names go to
  * the first child named.
  */
-class Stars(context: Context) {
-    private val file = File(context.filesDir, "children.json")
-    /** The file of the stars before there were children. */
-    private val before = File(context.filesDir, "stars.json")
+class Stars(private val kept: KeptFiles) {
     private val json = Json { ignoreUnknownKeys = true }
 
     private val _children = MutableStateFlow(load())
@@ -45,9 +40,10 @@ class Stars(context: Context) {
     }
 
     private fun load(): Children {
-        runCatching { return json.decodeFromString<Children>(file.readText()) }
-        val old = runCatching { json.decodeFromString<Map<Int, Set<Star>>>(before.readText()) }.getOrDefault(emptyMap())
-        return Children(list = listOf(Child(1, stars = old)))
+        kept.loadFromDisk("children.json") { json.decodeFromString<Children>(it) }?.let { return it }
+        // The file of the stars before there were children.
+        val old = kept.loadFromDisk("stars.json") { json.decodeFromString<Map<Int, Set<Star>>>(it) }
+        return Children(list = listOf(Child(1, stars = old.orEmpty())))
     }
 
     private fun activeStars(c: Children) = c.list.firstOrNull { it.id == c.active }?.stars.orEmpty()
@@ -55,7 +51,7 @@ class Stars(context: Context) {
     private fun save(c: Children) {
         _children.value = c
         _stars.value = activeStars(c)
-        runCatching { file.writeTextAtomically(json.encodeToString(c)) }
+        kept.enqueueDiskWrite("children.json") { json.encodeToString(c) }
     }
 
     /** True when this star is new. */

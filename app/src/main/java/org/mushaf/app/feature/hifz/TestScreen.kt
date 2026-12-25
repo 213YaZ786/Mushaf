@@ -105,7 +105,7 @@ fun TestScreen(onBack: () -> Unit) {
         val pairs = ayat.zipWithNext().filter { (a, b) -> a.key.surah == b.key.surah && a.key in known && b.key in known }
         if (pairs.isEmpty()) { value = null; return@produceState }
         val (a, b) = pairs[Random(System.nanoTime()).nextInt(pairs.size)]
-        suspend fun words(k: AyahKey) = quran.page(quran.pageOf(k)).words.filter { it.key == k && !it.end }.map { it.text }
+        suspend fun words(k: AyahKey) = quran.words(k).filter { !it.end }.map { it.text }
         value = Question(a.key, words(a.key), b.key, words(b.key))
     }
     val q = question

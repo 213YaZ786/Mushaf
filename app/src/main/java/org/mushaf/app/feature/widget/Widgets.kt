@@ -152,7 +152,7 @@ class AyahWidget : GlanceAppWidget() {
         // One of the Quran's own supplications (the "Rabbana" du'as) a day, in turn.
         val hafs = DUAS[abs(java.time.LocalDate.now().toEpochDay() % DUAS.size).toInt()]
         val key = if (settings.current.riwayah == Riwayah.WARSH) quran.warshKey(hafs) else hafs
-        val words = quran.page(quran.pageOf(key)).words.filter { it.key == key }.joinToString(" ") { it.text }
+        val words = quran.words(key).joinToString(" ") { it.text }
         val meaning = quran.english(key)
         val name = quran.surah(key.surah).title
         val page = quran.pageOf(key)

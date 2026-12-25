@@ -65,8 +65,11 @@ class PlaybackService : MediaSessionService() {
         val player = session?.player ?: return
         val over = player.playbackState == androidx.media3.common.Player.STATE_ENDED || player.playbackState == androidx.media3.common.Player.STATE_IDLE
         if (!over || player.isPlaying || org.mushaf.app.Shown.now) return
+        val listen = runCatching { org.koin.core.context.GlobalContext.get().get<org.mushaf.app.feature.listen.Listen>() }.getOrNull()
+        // The next surah is on its way, slowly: looked at again in a moment, until it is there or not found.
+        if (listen?.asking == true) { stopping.postDelayed(::stopWhenOver, 3_000); return }
         // As the Stop button does: the listen pane closes and the playlist empties, so the notification goes.
-        runCatching { org.koin.core.context.GlobalContext.get().get<org.mushaf.app.feature.listen.Listen>().stop() }
+        listen?.stop()
         pauseAllPlayersAndStopSelf()
     }
 

@@ -1,13 +1,11 @@
 package org.mushaf.app.data.marks
 
-import android.content.Context
-import java.io.File
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
-import org.mushaf.app.core.common.writeTextAtomically
+import org.mushaf.app.core.common.KeptFiles
 import org.mushaf.app.core.quran.AyahKey
 import org.mushaf.app.core.quran.Riwayah
 
@@ -30,22 +28,20 @@ data class MarksFile(
  * phone per riwayah (their ayat are not numbered alike), written
  * atomically. Nothing leaves the device.
  */
-class Marks(context: Context, riwayah: Riwayah) {
+class Marks(private val kept: KeptFiles, riwayah: Riwayah) {
 
-    private val dir = context.filesDir
     @Volatile private var riwayah = riwayah
-    private val file: File get() = File(dir, riwayah.file("marks"))
     private val json = Json { ignoreUnknownKeys = true }
 
     private val _marks = MutableStateFlow(load())
     val marks: StateFlow<MarksFile> = _marks.asStateFlow()
 
     private fun load(): MarksFile =
-        runCatching { json.decodeFromString<MarksFile>(file.readText()) }.getOrDefault(MarksFile())
+        kept.loadFromDisk(riwayah.file("marks")) { json.decodeFromString<MarksFile>(it) } ?: MarksFile()
 
     private fun save(updated: MarksFile) {
         _marks.value = updated
-        runCatching { file.writeTextAtomically(json.encodeToString(updated)) }
+        kept.enqueueDiskWrite(riwayah.file("marks")) { json.encodeToString(updated) }
     }
 
     /** Reads the file again, after a backup was restored into it. */

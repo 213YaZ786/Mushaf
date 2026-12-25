@@ -65,7 +65,7 @@ fun SimilarScreen(onBack: () -> Unit, onOpen: (AyahKey) -> Unit) {
         val keys = (if (known.isEmpty()) quran.ayat().map { it.key } else known.sorted())
         val out = ArrayList<Pair2>()
         val seen = HashSet<String>()
-        suspend fun words(k: AyahKey) = quran.page(quran.pageOf(k)).words.filter { it.key == k && !it.end }.map { it.text }
+        suspend fun words(k: AyahKey) = quran.words(k).filter { !it.end }.map { it.text }
         for (k in keys) {
             for (s in quran.similar(k)) {
                 val other = AyahKey.parse(s.substringBefore('+')) ?: continue

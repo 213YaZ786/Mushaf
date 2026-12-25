@@ -5,6 +5,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import org.koin.android.ext.koin.androidContext
 import org.koin.dsl.module
+import org.mushaf.app.core.common.KeptFiles
 import org.mushaf.app.data.quran.PageFonts
 import org.mushaf.app.data.quran.Quran
 import org.mushaf.app.data.quran.Riwayat
@@ -28,24 +29,25 @@ import org.mushaf.app.feature.mushaf.Reader
 
 /** Single composition root. */
 val appModule = module {
-    single { SettingsStore(androidContext()) }
+    single { KeptFiles(androidContext().filesDir) }
+    single { SettingsStore(get()) }
     single { Quran(androidContext(), get()) }
     single { Sources(androidContext()) }
     single { PageFonts(androidContext(), get(), CoroutineScope(SupervisorJob() + Dispatchers.Default)) }
     single { Reader(get(), get()) }
     single { Translations(androidContext(), get(), get()) }
     single { Tafsir(androidContext(), get(), get()) }
-    single { Khatmah(androidContext(), get()) }
-    single { Marks(androidContext(), get<SettingsStore>().current.riwayah) }
+    single { Khatmah(get(), get()) }
+    single { Marks(get(), get<SettingsStore>().current.riwayah) }
     single { Search(get(), get()) }
     single { WordAudio(androidContext(), get()) }
     single { Recitations(androidContext(), get(), get()) }
     single { Offline(androidContext(), get()) }
-    single { Hifz(androidContext(), get(), get<SettingsStore>().current.riwayah) }
+    single { Hifz(get(), get(), get<SettingsStore>().current.riwayah) }
     single { HifzSession(get(), get()) }
     single { Recogniser(androidContext(), get()) }
-    single { Stars(androidContext()) }
-    single { org.mushaf.app.data.backup.Backup(androidContext(), get(), get(), get(), get(), get()) }
+    single { Stars(get()) }
+    single { org.mushaf.app.data.backup.Backup(androidContext().contentResolver, get(), get(), get(), get(), get(), get(), get(), get(), get()) }
     single { Recite(get(), CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)) }
     single { Riwayat(get(), get(), get(), get(), get(), get(), get()) }
     single { org.mushaf.app.core.speech.Speaker(androidContext()) }

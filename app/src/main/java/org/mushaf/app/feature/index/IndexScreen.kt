@@ -419,7 +419,7 @@ private fun SavedRow(
     val menu = org.mushaf.app.ui.component.rememberPillMenu()
     val share = {
         scope.launch {
-            val arabic = quran.page(quran.pageOf(key)).words.filter { it.key == key && !it.end }.joinToString(" ") { it.text }
+            val arabic = quran.words(key).filter { !it.end }.joinToString(" ") { it.text }
             val meaning = quran.english(key)
             val send = android.content.Intent(android.content.Intent.ACTION_SEND).setType("text/plain")
                 .putExtra(android.content.Intent.EXTRA_TEXT, "$arabic\n\n$meaning\n\n($surah $key)")

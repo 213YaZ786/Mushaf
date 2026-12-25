@@ -1,6 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Quran terms (juz, hizb, tafsir) are kept as they are. -->
 <resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="Typos">
+    <string name="tafsir_covers">Аяты %1$s</string>
+    <string name="tafsir_none">В этой книге нет ничего об этом аяте.</string>
+    <string name="file_unreadable">Часть ваших данных не удалось прочитать. Она отложена на телефоне, её вернёт резервная копия.</string>
+    <string name="file_not_saved">Последние изменения не удалось сохранить. Освободите место на телефоне и оставайтесь в приложении.</string>
     <string name="read_meaning_aloud">Прочитать смысл вслух</string>
     <string name="voice_missing">На телефоне нет голоса для: %1$s. Его можно добавить в настройках синтеза речи.</string>
     <string name="voice_none">На телефоне нет синтеза речи. Его можно установить в настройках.</string>

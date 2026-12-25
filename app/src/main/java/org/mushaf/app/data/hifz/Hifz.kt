@@ -1,14 +1,12 @@
 package org.mushaf.app.data.hifz
 
-import android.content.Context
-import java.io.File
 import java.time.LocalDate
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
-import org.mushaf.app.core.common.writeTextAtomically
+import org.mushaf.app.core.common.KeptFiles
 import org.mushaf.app.core.hifz.Grade
 import org.mushaf.app.core.hifz.Lesson
 import org.mushaf.app.core.hifz.Order
@@ -49,29 +47,28 @@ data class HifzFile(
  * phone. An ayah is known or not; a page is revised as a whole, the ayat of
  * it that are known. One file per riwayah: its ayat and pages are its own.
  */
-class Hifz(context: Context, private val quran: Quran, riwayah: Riwayah) {
+class Hifz(private val kept: KeptFiles, private val quran: Quran, riwayah: Riwayah) {
 
-    private val dir = context.filesDir
     @Volatile private var riwayah = riwayah
-    private val file: File get() = File(dir, riwayah.file("hifz"))
     private val json = Json { ignoreUnknownKeys = true }
 
     private val _state = MutableStateFlow(load())
     val state: StateFlow<HifzFile> = _state.asStateFlow()
 
-    private fun load(): HifzFile = runCatching { json.decodeFromString<HifzFile>(file.readText()) }.getOrDefault(HifzFile())
+    private fun load(): HifzFile =
+        kept.loadFromDisk(riwayah.file("hifz")) { json.decodeFromString<HifzFile>(it) } ?: HifzFile()
 
     private fun save(updated: HifzFile) {
         _state.value = updated
-        runCatching { file.writeTextAtomically(json.encodeToString(updated)) }
+        kept.enqueueDiskWrite(riwayah.file("hifz")) { json.encodeToString(updated) }
     }
 
-    /** Reads the hifz of [r], once the reader has changed riwayah. */
     /** Reads the file again, after a backup was restored into it. */
     fun reload() {
         _state.value = load()
     }
 
+    /** Reads the hifz of [r], once the reader has changed riwayah. */
     fun use(r: Riwayah) {
         if (r == riwayah) return
         riwayah = r
@@ -95,16 +92,22 @@ class Hifz(context: Context, private val quran: Quran, riwayah: Riwayah) {
     suspend fun setKnown(keys: Collection<AyahKey>, known: Boolean) {
         val index = indexOf()
         val bits = Runs.decode(_state.value.known)
+        val ayat = quran.ayat()
+        // The pages with ayat learnt now, not known before.
+        val fresh = if (known) keys.mapNotNull { k -> index[k]?.takeIf { !bits[it] }?.let { ayat[it].page } }.toSet() else emptySet()
         for (k in keys) index[k]?.let { bits.set(it, known) }
         val day = today()
         val pages = _state.value.pages.associateBy { it.page }.toMutableMap()
-        val ayat = quran.ayat()
         val touched = keys.mapNotNull { k -> index[k]?.let { ayat[it].page } }.toSet()
         for (p in touched) {
             val anyKnown = ayat.withIndex().any { (i, a) -> a.page == p && bits[i] }
-            if (anyKnown && p !in pages) {
+            val planned = pages[p]
+            if (anyKnown && planned == null) {
                 // Pages known from before the app are not new: they go straight to the manzil.
                 pages[p] = if (keys.size > 40) PageState(p, learnedOn = day - Schedule.RECENT_DAYS, due = day + (p % 10)) else Schedule.learnt(p, day)
+            } else if (planned != null && p in fresh && keys.size <= 40) {
+                // New ayat on a page already revised: recited every day for a week again, what is known of it kept.
+                pages[p] = planned.copy(learnedOn = day, due = day + 1)
             }
             if (!anyKnown) pages.remove(p)
         }

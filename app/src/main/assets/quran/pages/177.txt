@@ -75,7 +75,7 @@
 11	8:6:7	w	يُسَاقُونَ	ﲐ	يساقون	they were driven	yusāqūna
 11	8:6:8	w	إِلَى	ﲑ	الى	to	ilā
 11	8:6:9	w	ٱلۡمَوۡتِ	ﲒ	الموت	[the] death	l-mawti
-11	8:6:10	w	وَهُمۡ	ﲓ	وهم	while they	wahum
+12	8:6:10	w	وَهُمۡ	ﲓ	وهم	while they	wahum
 12	8:6:11	w	يَنظُرُونَ	ﲔ	ينظرون	(were) looking	yanẓurūna
 12	8:6:12	e	٦	ﲕ			
 12	8:7:1	w	وَإِذۡ	ﲖ	واذ	And when	wa-idh

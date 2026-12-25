@@ -21,7 +21,11 @@ class MainActivity : ComponentActivity() {
         setContent {
             MushafSurface { MushafApp() }
         }
-        openPage(intent)
+        // The page a widget asked for is taken once: this same intent comes back when the screen turns or the font
+        // changes (then with a saved state, https://developer.android.com/topic/libraries/architecture/saving-states)
+        // and from the recent apps after Back (then marked so).
+        val back = savedInstanceState != null || intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0
+        if (!back) openPage(intent)
     }
 
     override fun onNewIntent(intent: Intent) {

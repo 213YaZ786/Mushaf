@@ -1,6 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Quran terms (juz, hizb, tafsir) are kept as they are. -->
 <resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="Typos">
+    <string name="tafsir_covers">Verzen %1$s</string>
+    <string name="tafsir_none">Dit boek heeft niets over dit vers.</string>
+    <string name="file_unreadable">Een deel van je gegevens kon niet worden gelezen. Het staat apart op de telefoon, en een back-up brengt het terug.</string>
+    <string name="file_not_saved">Je laatste wijzigingen konden niet worden opgeslagen. Maak ruimte vrij op de telefoon en blijf in de app.</string>
     <string name="read_meaning_aloud">Betekenis voorlezen</string>
     <string name="voice_missing">De telefoon heeft geen stem voor: %1$s. Je kunt er een toevoegen in de instellingen voor tekst-naar-spraak.</string>
     <string name="voice_none">De telefoon heeft geen tekst-naar-spraak. Je kunt er een installeren in de instellingen.</string>

@@ -29,10 +29,15 @@ class Reader(private val settings: SettingsStore, private val quran: org.mushaf.
     /** Pages whose surah opening has played since the app started: it plays once. */
     val opened = mutableStateSetOf<Int>()
 
-    /** The mushaf shows [page]: remembered. */
-    fun shown(page: Int) {
+    /**
+     * The mushaf shows [page], [step] pages at a time: remembered. Not while another page is asked for: the one left on
+     * screen would be written over the place just restored or gone to; false then, and nothing counts as read.
+     */
+    fun shown(page: Int, step: Int = 1): Boolean {
         val p = page.coerceIn(1, PAGES)
-        if (_page.value == p) return
+        val asked = _goTo.value
+        if (asked != null && asked !in p until p + step) return false
+        if (_page.value == p) return true
         // A page turned (one or two on, or back), not a jump, counts as read today.
         val turned = kotlin.math.abs(p - _page.value) <= 2
         _page.value = p
@@ -46,9 +51,12 @@ class Reader(private val settings: SettingsStore, private val quran: org.mushaf.
                     .entries.sortedBy { e -> e.key }.takeLast(400).associate { e -> e.key to e.value }
             )
         }
+        return true
     }
 
-    fun go(page: Int, mark: AyahKey? = null) {
+    /** Asks the mushaf for [page]; [restored] from a backup, it is the reader's place at once, and no page counts as read. */
+    fun go(page: Int, mark: AyahKey? = null, restored: Boolean = false) {
+        if (restored) _page.value = page.coerceIn(1, PAGES)
         _marked.value = mark
         _goTo.value = page.coerceIn(1, PAGES)
     }

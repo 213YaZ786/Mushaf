@@ -1,6 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Quran terms (juz, hizb, tafsir) are kept as they are. -->
 <resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="Typos">
+    <string name="tafsir_covers">Aya %1$s</string>
+    <string name="tafsir_none">Kitabu hiki hakina kitu kuhusu aya hii.</string>
+    <string name="file_unreadable">Sehemu ya data yako haikusomeka. Imewekwa kando kwenye simu, na nakala huirudisha.</string>
+    <string name="file_not_saved">Mabadiliko yako ya mwisho hayakuhifadhiwa. Ongeza nafasi kwenye simu na ubaki kwenye programu.</string>
     <string name="read_meaning_aloud">Soma maana kwa sauti</string>
     <string name="voice_missing">Simu haina sauti ya: %1$s. Unaweza kuongeza moja kwenye mipangilio ya maandishi kuwa sauti.</string>
     <string name="voice_none">Simu haina maandishi kuwa sauti. Unaweza kusakinisha moja kwenye mipangilio.</string>

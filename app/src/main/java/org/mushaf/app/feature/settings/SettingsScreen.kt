@@ -108,7 +108,7 @@ fun SettingsScreen(onBack: () -> Unit, onOpenAbout: () -> Unit, onOpenTranslatio
     var told by remember { mutableStateOf<Int?>(null) }
     val saveBackup = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
         if (uri != null) scope.launch {
-            told = runCatching { context.contentResolver.openOutputStream(uri)!!.let { backup.write(it) } }
+            told = runCatching { backup.write(uri) }
                 .fold({ R.string.backup_done }, { R.string.backup_failed })
         }
     }
@@ -122,7 +122,7 @@ fun SettingsScreen(onBack: () -> Unit, onOpenAbout: () -> Unit, onOpenTranslatio
                 TextButton(onClick = {
                     restoring = null
                     scope.launch {
-                        val ok = runCatching { context.contentResolver.openInputStream(uri)!!.let { backup.read(it) } }.getOrDefault(false)
+                        val ok = runCatching { backup.read(uri) }.getOrDefault(false)
                         told = if (ok) R.string.restore_done else R.string.restore_failed
                     }
                 }) { Text(stringResource(R.string.restore)) }

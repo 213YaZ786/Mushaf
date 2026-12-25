@@ -40,8 +40,10 @@ class Recitations(private val context: Context, private val sources: Sources, pr
 
     suspend fun surah(reciter: Int, surah: Int): SurahAudio = withContext(Dispatchers.IO) {
         val file = File(dir, "$reciter/$surah.json")
-        runCatching { json.decodeFromString<SurahAudio>(file.readText()) }.getOrNull()?.let { return@withContext it }
+        // One kept without ayat, by an earlier version, is asked again: nothing of it could be played.
+        runCatching { json.decodeFromString<SurahAudio>(file.readText()) }.getOrNull()?.takeIf { it.ayat.isNotEmpty() }?.let { return@withContext it }
         if (reciter > WARSH_BASE) return@withContext warsh(reciter, surah).also { a ->
+            check(a.ayat.isNotEmpty()) { "surah $surah without ayat" }
             file.parentFile?.mkdirs()
             file.writeTextAtomically(json.encodeToString(a))
         }
@@ -56,6 +58,7 @@ class Recitations(private val context: Context, private val sources: Sources, pr
             }.orEmpty()
             AyahTime(key[0].toInt(), key[1].toInt(), from, to, Timing.words(segments, from, to))
         }
+        check(ayat.isNotEmpty()) { "surah $surah without ayat" }
         val audio = SurahAudio(reciter, surah, f["audio_url"]!!.jsonPrimitive.content.also(::requireSafe), ayat)
         file.parentFile?.mkdirs()
         file.writeTextAtomically(json.encodeToString(audio))

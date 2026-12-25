@@ -59,6 +59,13 @@ data class MushafPage(val number: Int, val lines: List<PageLine>) {
     val ayat: List<AyahKey> get() = words.map { it.key }.filter { it.ayah > 0 }.distinct()
 }
 
+/**
+ * The words of one ayah printed on [page]. An ayah lies on more than one page in some mushafs, which the reference
+ * app counts page by page too (idea only):
+ * https://raw.githubusercontent.com/quran/quran_android/797d594/common/data/src/main/java/com/quran/data/core/QuranInfo.kt#getPageFromSuraAyah
+ */
+data class AyahPart(val page: Int, val words: List<Word>)
+
 /** Interface languages written in the Arabic script: they show a surah's Arabic name. */
 private val ARABIC_SCRIPT = setOf("ar", "fa", "ur")
 

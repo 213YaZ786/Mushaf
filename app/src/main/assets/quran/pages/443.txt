@@ -125,7 +125,7 @@
 12	36:52:7	w	هَٰذَا	ﲿ	هاذا	This (is)	hādhā
 12	36:52:8	w	مَا	ﳀ	ما	What	mā
 12	36:52:9	w	وَعَدَ	ﳁ	وعد	(had) promised	waʿada
-12	36:52:10	w	ٱلرَّحۡمَٰنُ	ﳂ	الرحمان	the Most Gracious	l-raḥmānu
+13	36:52:10	w	ٱلرَّحۡمَٰنُ	ﳂ	الرحمان	the Most Gracious	l-raḥmānu
 13	36:52:11	w	وَصَدَقَ	ﳃ	وصدق	and told (the) truth	waṣadaqa
 13	36:52:12	w	ٱلۡمُرۡسَلُونَ	ﳄ	المرسلون	the Messengers	l-mur'salūna
 13	36:52:13	e	٥٢	ﳅ			

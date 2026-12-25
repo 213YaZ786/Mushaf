@@ -1,13 +1,11 @@
 package org.mushaf.app.data.settings
 
-import android.content.Context
-import java.io.File
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
-import org.mushaf.app.core.common.writeTextAtomically
+import org.mushaf.app.core.common.KeptFiles
 import org.mushaf.app.core.update.UpdateMode
 import org.mushaf.app.data.quran.Script
 import org.mushaf.app.core.quran.Riwayah
@@ -81,12 +79,11 @@ data class Settings(
 )
 
 /**
- * Small preference file, plain JSON written atomically, like the other apps.
+ * Small preference file, plain JSON written atomically off the main thread (KeptFiles), like the other apps.
  * Nothing here is a secret, and none of it leaves the device.
  */
-class SettingsStore(context: Context) {
+class SettingsStore(private val kept: KeptFiles) {
 
-    private val file = File(context.filesDir, "settings.json")
     private val json = Json { ignoreUnknownKeys = true; prettyPrint = true }
 
     private val _settings = MutableStateFlow(load())
@@ -99,11 +96,8 @@ class SettingsStore(context: Context) {
         _settings.value = load()
     }
 
-    private fun load(): Settings {
-        if (!file.exists()) return Settings(riwayah = Riwayah.forCountry(Locale.getDefault().country))
-        return runCatching { json.decodeFromString<Settings>(file.readText()) }
-            .getOrDefault(Settings())
-    }
+    private fun load(): Settings = kept.loadFromDisk("settings.json") { json.decodeFromString<Settings>(it) }
+        ?: Settings(riwayah = Riwayah.forCountry(Locale.getDefault().country))
 
     /** The reciter heard in [r]. */
     fun reciter(r: Riwayah = current.riwayah): Int = if (r == Riwayah.WARSH) current.warshReciter else current.reciter
@@ -112,6 +106,6 @@ class SettingsStore(context: Context) {
         val updated = transform(_settings.value)
         if (updated == _settings.value) return
         _settings.value = updated
-        runCatching { file.writeTextAtomically(json.encodeToString(updated)) }
+        kept.enqueueDiskWrite("settings.json") { json.encodeToString(updated) }
     }
 }

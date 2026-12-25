@@ -413,6 +413,10 @@
     <string name="keep_tafsir_offline">Keep this tafsir offline?</string>
     <string name="not_available">Not available</string>
     <string name="tafsir_failed">This tafsir could not be fetched. It opens offline once read.</string>
+    <string name="tafsir_covers">Ayat %1$s</string>
+    <string name="tafsir_none">This book has nothing on this ayah.</string>
+    <string name="file_unreadable">Some of your data could not be read. It is set aside on the phone, and a backup brings it back.</string>
+    <string name="file_not_saved">Your last changes could not be saved. Free some space on the phone, and stay in the app.</string>
     <string name="language_or_translator">Language or translator</string>
     <string name="looking_translations">Looking for translations…</string>
     <string name="widget_dua">Du\'a from the Quran</string>

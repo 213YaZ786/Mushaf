@@ -1,6 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Quran terms (juz, hizb, tafsir) are kept as they are. -->
 <resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="Typos">
+    <string name="tafsir_covers">Ajetet %1$s</string>
+    <string name="tafsir_none">Ky libër nuk ka asgjë për këtë ajet.</string>
+    <string name="file_unreadable">Një pjesë e të dhënave tuaja nuk u lexua. Është lënë mënjanë në telefon, dhe një kopje e kthen.</string>
+    <string name="file_not_saved">Ndryshimet e fundit nuk u ruajtën. Lironi vend në telefon dhe qëndroni në aplikacion.</string>
     <string name="read_meaning_aloud">Lexo kuptimin me zë</string>
     <string name="voice_missing">Telefoni nuk ka zë për: %1$s. Mund të shtoni një te cilësimet e tekstit në të folur.</string>
     <string name="voice_none">Telefoni nuk ka tekst në të folur. Mund të instaloni një te cilësimet.</string>

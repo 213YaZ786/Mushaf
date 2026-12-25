@@ -11,12 +11,14 @@ import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
 import org.mushaf.app.core.quran.Ayah
 import org.mushaf.app.core.quran.AyahKey
+import org.mushaf.app.core.quran.AyahPart
 import org.mushaf.app.core.quran.MushafPage
 import org.mushaf.app.core.quran.PAGES
 import org.mushaf.app.core.quran.PageLayout
 import org.mushaf.app.core.quran.QuranMeta
 import org.mushaf.app.core.quran.Riwayah
 import org.mushaf.app.core.quran.Surah
+import org.mushaf.app.core.quran.Word
 import org.mushaf.app.data.settings.SettingsStore
 
 /**
@@ -108,7 +110,31 @@ class Quran(private val context: Context, private val settings: SettingsStore) {
         return edition().index?.get(key)
     }
 
+    /** The page [key] begins on. */
     suspend fun pageOf(key: AyahKey): Int = ayah(key)?.page ?: 1
+
+    /**
+     * [key] page by page: Warsh prints 4:44, 20:86, 24:36 and 24:42 on two pages. From the page it begins on, on to the
+     * next while the ayah closes the page without its number sign. Idea only, no code:
+     * https://raw.githubusercontent.com/quran/quran_android/797d594/common/data/src/main/java/com/quran/data/core/QuranInfo.kt#getPageFromSuraAyah
+     */
+    suspend fun parts(key: AyahKey): List<AyahPart> = buildList {
+        var index = pageOf(key)
+        while (index <= PAGES) {
+            val page = page(index).words
+            val currentAyah = page.filter { it.key == key }
+            if (currentAyah.isNotEmpty()) add(AyahPart(index, currentAyah))
+            val last = page.lastOrNull() ?: break
+            if (last.key != key || last.end) break
+            index++
+        }
+    }
+
+    /**
+     * Every word of [key], over all its pages, its number sign last: the one way to an ayah's words, so none is cut.
+     * https://raw.githubusercontent.com/quran/quran_android/797d594/common/data/src/main/java/com/quran/data/core/QuranInfo.kt#getPageFromSuraAyah
+     */
+    suspend fun words(key: AyahKey): List<Word> = parts(key).flatMap { it.words }
 
     /** The first ayah printed on [page]. */
     suspend fun firstAyah(page: Int): AyahKey =

@@ -1,14 +1,12 @@
 package org.mushaf.app.data.khatmah
 
-import android.content.Context
-import java.io.File
 import java.time.LocalDate
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
-import org.mushaf.app.core.common.writeTextAtomically
+import org.mushaf.app.core.common.KeptFiles
 import org.mushaf.app.core.quran.PAGES
 
 /** A whole reading of the Quran in [days] days, from page [from], begun on day [start] (epoch day). */
@@ -57,9 +55,8 @@ data class Portion(
  * pages read in order (one after the other, as the mushaf is turned) move
  * it on; a jump elsewhere does not. One small file, nothing leaves the phone.
  */
-class Khatmah(context: Context, private val settings: org.mushaf.app.data.settings.SettingsStore? = null) {
+class Khatmah(private val kept: KeptFiles, private val settings: org.mushaf.app.data.settings.SettingsStore? = null) {
 
-    private val file = File(context.filesDir, "khatmah.json")
     private val json = Json { ignoreUnknownKeys = true }
 
     private val _plan = MutableStateFlow(load())
@@ -70,11 +67,11 @@ class Khatmah(context: Context, private val settings: org.mushaf.app.data.settin
         _plan.value = load()
     }
 
-    private fun load(): KhatmahPlan? = runCatching { json.decodeFromString<KhatmahPlan>(file.readText()) }.getOrNull()
+    private fun load(): KhatmahPlan? = kept.loadFromDisk("khatmah.json") { json.decodeFromString<KhatmahPlan>(it) }
 
     private fun save(p: KhatmahPlan?) {
         _plan.value = p
-        runCatching { if (p == null) file.delete() else file.writeTextAtomically(json.encodeToString(p)) }
+        kept.enqueueDiskWrite("khatmah.json") { p?.let { json.encodeToString(it) } }
     }
 
     fun start(days: Int, from: Int = 1) =
