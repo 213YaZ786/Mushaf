@@ -150,7 +150,7 @@ class AyahWidget : GlanceAppWidget() {
         val quran = koin.get<Quran>()
         val settings = koin.get<SettingsStore>()
         // One of the Quran's own supplications (the "Rabbana" du'as) a day, in turn.
-        val hafs = DUAS[abs(java.time.LocalDate.now().toEpochDay() % DUAS.size).toInt()]
+        val hafs = DUAS[abs(Days.now().toEpochDay() % DUAS.size).toInt()]
         val key = if (settings.current.riwayah == Riwayah.WARSH) quran.warshKey(hafs) else hafs
         val words = quran.words(key).joinToString(" ") { it.text }
         val meaning = quran.english(key)
@@ -229,7 +229,7 @@ class ReadingWidget : GlanceAppWidget() {
         val quran = koin.get<Quran>()
         val page = settings.page
         val surah = runCatching { quran.surah(quran.firstAyah(page).surah).title }.getOrDefault("")
-        val streak = Days.streak(settings.readDays, java.time.LocalDate.now().toEpochDay())
+        val streak = Days.streak(settings.readDays, Days.now().toEpochDay())
         provideContent {
             GlanceTheme {
                 Card(GlanceModifier.clickable(Widgets.open(context, page))) {

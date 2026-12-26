@@ -27,6 +27,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -520,8 +521,9 @@ private fun HizbRow(hizb: Int, m: QuranMeta, page: Int, open: (Int) -> Unit) {
                             .padding(horizontal = 10.dp, vertical = 6.dp)
                     ) {
                         Column {
-                            Text(hizbLabel(q.n), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
-                            Text("${surah.title} ${q.key}, " + stringResource(R.string.page_n, q.page), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            // On the accent wash, the zone's own ink.
+                            Text(hizbLabel(q.n), style = MaterialTheme.typography.labelLarge, color = if (here) LocalContentColor.current else MaterialTheme.colorScheme.primary)
+                            Text("${surah.title} ${q.key}, " + stringResource(R.string.page_n, q.page), style = MaterialTheme.typography.bodySmall, color = if (here) LocalContentColor.current else MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                     }
                 }

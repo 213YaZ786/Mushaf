@@ -6,6 +6,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import org.mushaf.app.core.quran.AyahKey
 import org.mushaf.app.core.quran.PAGES
+import org.mushaf.app.core.reading.Days
 import org.mushaf.app.data.settings.SettingsStore
 
 /**
@@ -41,7 +42,7 @@ class Reader(private val settings: SettingsStore, private val quran: org.mushaf.
         // A page turned (one or two on, or back), not a jump, counts as read today.
         val turned = kotlin.math.abs(p - _page.value) <= 2
         _page.value = p
-        val today = java.time.LocalDate.now().toEpochDay()
+        val today = Days.now().toEpochDay()
         settings.update {
             it.copy(
                 page = p,

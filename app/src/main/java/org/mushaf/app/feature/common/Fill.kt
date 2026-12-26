@@ -24,7 +24,9 @@ import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import org.mushaf.app.ui.component.FloatingPane
+import org.mushaf.app.ui.component.chosenTint
 import org.mushaf.app.ui.component.rememberHaptics
+import org.mushaf.app.ui.glass.LocalGlass
 import kotlin.math.ceil
 
 /**
@@ -73,7 +75,10 @@ fun IconControl(icon: ImageVector, label: String, onClick: () -> Unit, accent: B
         modifier = Modifier.fillMaxWidth().height(ControlHeight).semantics { contentDescription = label }
     ) {
         Box(Modifier.fillMaxWidth().height(ControlHeight), contentAlignment = Alignment.Center) {
-            Icon(icon, contentDescription = null, tint = tint.takeOrElse { MaterialTheme.colorScheme.primary }, modifier = Modifier.size(22.dp))
+            // On the accent wash the sign is read there, not as on the plain glass.
+            val look = LocalGlass.current
+            val scheme = MaterialTheme.colorScheme
+            Icon(icon, contentDescription = null, tint = tint.takeOrElse { if (accent && look != null) chosenTint(look, scheme) else scheme.primary }, modifier = Modifier.size(22.dp))
             overlay()
         }
     }

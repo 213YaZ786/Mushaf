@@ -685,8 +685,8 @@ private fun SystemBars(visible: Boolean) {
 }
 
 /** The cream page and its ink, by day and by night. */
-private val CREAM = androidx.compose.ui.graphics.Color(0xFFF6EEDC) to androidx.compose.ui.graphics.Color(0xFF2B2118)
-private val CREAM_DARK = androidx.compose.ui.graphics.Color(0xFF1F1B15) to androidx.compose.ui.graphics.Color(0xFFEDE3CF)
+internal val CREAM = androidx.compose.ui.graphics.Color(0xFFF6EEDC) to androidx.compose.ui.graphics.Color(0xFF2B2118)
+internal val CREAM_DARK = androidx.compose.ui.graphics.Color(0xFF1F1B15) to androidx.compose.ui.graphics.Color(0xFFEDE3CF)
 
 /** The recitation's pane folds this long after the last touch while it plays. */
 private const val FOLD_AFTER_MS = 4_000L

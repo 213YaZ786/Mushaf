@@ -1,6 +1,5 @@
 package org.mushaf.app.data.khatmah
 
-import java.time.LocalDate
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -8,6 +7,7 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import org.mushaf.app.core.common.KeptFiles
 import org.mushaf.app.core.quran.PAGES
+import org.mushaf.app.core.reading.Days
 
 /** A whole reading of the Quran in [days] days, from page [from], begun on day [start] (epoch day). */
 @Serializable
@@ -94,5 +94,5 @@ class Khatmah(private val kept: KeptFiles, private val settings: org.mushaf.app.
         }
     }
 
-    fun today(): Long = LocalDate.now().toEpochDay()
+    fun today(): Long = Days.now().toEpochDay()
 }

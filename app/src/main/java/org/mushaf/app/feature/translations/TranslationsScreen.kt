@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.windowInsetsBottomHeight
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
@@ -143,7 +144,8 @@ private fun TranslationRow(t: TranslationInfo, on: Boolean, busy: Boolean, faile
                 Text(
                     if (failed) stringResource(R.string.translation_failed, Languages.local(t.language)) else Languages.local(t.language),
                     style = MaterialTheme.typography.bodyMedium,
-                    color = if (failed) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant
+                    // On the accent wash, the zone's own ink.
+                    color = if (failed) MaterialTheme.colorScheme.error else if (on) LocalContentColor.current else MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
             when {

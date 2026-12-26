@@ -3,6 +3,9 @@ plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.kotlin.serialization)
+    // Every page drawn on the JVM and compared.
+    // https://raw.githubusercontent.com/takahirom/roborazzi/main/README.md#roborazzi
+    alias(libs.plugins.roborazzi)
 }
 
 android {
@@ -91,7 +94,9 @@ android {
             isIncludeAndroidResources = true
             isReturnDefaultValues = true
             all {
-                it.maxHeapSize = "3072m"
+                // The pictures' glass: https://raw.githubusercontent.com/takahirom/roborazzi/main/README.md#L2338-L2356
+                it.systemProperties["robolectric.pixelCopyRenderMode"] = "hardware"
+                it.maxHeapSize = "4096m"
                 it.jvmArgs(
                     "--add-opens=java.base/java.lang=ALL-UNNAMED",
                     "--add-opens=java.base/java.util=ALL-UNNAMED",
@@ -160,4 +165,10 @@ dependencies {
     // as Dialer's and Contacts' tests.
     testImplementation(libs.robolectric)
     testImplementation("androidx.test.ext:junit:1.3.0")
+    // The pages' pictures: https://raw.githubusercontent.com/takahirom/roborazzi/main/README.md#roborazzi-compose
+    testImplementation(platform(libs.androidx.compose.bom))
+    testImplementation(libs.androidx.compose.ui.test.junit4)
+    testImplementation(libs.roborazzi)
+    testImplementation(libs.roborazzi.compose)
+    debugImplementation(libs.androidx.compose.ui.test.manifest)
 }

@@ -1,6 +1,5 @@
 package org.mushaf.app.data.hifz
 
-import java.time.LocalDate
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -15,6 +14,7 @@ import org.mushaf.app.core.hifz.Runs
 import org.mushaf.app.core.hifz.Schedule
 import org.mushaf.app.core.quran.AyahKey
 import org.mushaf.app.core.quran.Riwayah
+import org.mushaf.app.core.reading.Days
 import org.mushaf.app.data.quran.Quran
 
 /** How new ayat are learnt. */
@@ -76,7 +76,7 @@ class Hifz(private val kept: KeptFiles, private val quran: Quran, riwayah: Riway
         _state.value = load()
     }
 
-    fun today(): Int = LocalDate.now().toEpochDay().toInt()
+    fun today(): Int = Days.now().toEpochDay().toInt()
 
     private suspend fun indexOf(): Map<AyahKey, Int> = quran.ayat().withIndex().associate { (i, a) -> a.key to i }
 

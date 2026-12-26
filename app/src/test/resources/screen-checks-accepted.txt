@@ -1,0 +1,88 @@
+# rule | picture prefix | element prefix | reason (read by ui/ScreenChecks.kt). Each line leaves with the point it names.
+
+# SettingRows.kt ChoiceDialog, options squeezed
+cut | settings_language_font200 | Italiano | point 1
+
+# Fill.kt TextControl and IndexScreen.kt SurahRow, one line with an ellipsis; ListenPane.kt, the reciter's name
+cut | index_font200 | Surahs | point 3
+cut | index_font200 | Family of Imran | point 3
+cut | index_font200 | The | point 3
+cut | saved | Surahs | point 3
+cut | saved | Ayat to read with the children | point 3
+cut | collection | Ayat to read with the children | point 3
+cut | play | Abdelhalim | point 3
+cut | lesson_hidden | Shown | point 3
+cut | lesson_hidden | Hidden | point 3
+cut | model_ | Shown | point 3
+cut | model_ | Hidden | point 3
+cut | hifz_setup | From An-Nas | point 3
+cut | hifz_font200 | Continue the ayah | point 3
+cut | hifz_font200 | Page | point 3
+cut | khatmah_font200 | End the khatmah | point 3
+cut | khatmah_font200 | Go to page | point 3
+cut | listen_font200 | Mishari | point 3
+cut | listen_font200 | Meaning | point 3
+cut | listen_font200 | Your turn | point 3
+cut | listen_narrow | Meaning | point 3
+cut | listen_narrow | Your turn | point 3
+
+# KhatmahSheet.kt, the days in a fixed 34 dp cell
+cut | khatmah_font200 | 1 | point 5
+cut | khatmah_font200 | 2 | point 5
+cut | khatmah_font200 | 3 | point 5
+cut | khatmah_font200 | 4 | point 5
+cut | khatmah_font200 | 5 | point 5
+cut | khatmah_font200 | 6 | point 5
+cut | khatmah_font200 | 7 | point 5
+cut | khatmah_font200 | 8 | point 5
+cut | khatmah_font200 | 9 | point 5
+
+# MushafScreen.kt, the page's tint over pure black
+ground | mushaf_black | * | point 6
+
+# The lists 12 dp from the edge
+gutter | index | * | point 7
+gutter | saved | * | point 7
+gutter | collection | * | point 7
+gutter | search | * | point 7
+gutter | meaning | * | point 7
+gutter | tafsir | * | point 7
+gutter | translations | * | point 7
+
+# Of no point: they stay red. A line loses its # only with the number of the point that takes it.
+# MushafScreen.kt:370, the page's pill 12 dp from the edge
+# gutter | mushaf_ | Page |
+# gutter | file_unreadable | Page |
+# MushafScreen.kt:506, the page's own tint or cream over the window's ground
+# ground | mushaf_ | * |
+# ground | ayah | * |
+# ground | khatmah | * |
+# ground | lesson | * |
+# ground | listen | * |
+# ground | model_failed | * |
+# ground | revision | * |
+# ground | tajweed_legend | * |
+# PageView.kt SurahTitle, the name's line box taller than its pane, its ink whole on the picture
+# cut | * | 003 |
+# MeaningScreen.kt:225-231, the ayah's number beside its four actions at 320 dp
+# cut | meaning_narrow | 3: |
+# HifzScreen.kt:287-297, a page's square says nothing
+# label | hifz_pages | no text |
+# NameDialog.kt:31, the name's field says nothing
+# label | collection_new | no text |
+# SettingRows.kt:87 and TranslationsScreen.kt:153, a switch apart from its row says nothing
+# label | * | Switch |
+# strings.xml:9, the guide's first title
+# guide | guide_1 | Welcome |
+# KhatmahSheet.kt:246, the Gregorian day at 75 %, 3.84 to 4.44
+# contrast | khatmah | 1 | (the same for 2 to 9)
+# ZoneDialog.kt (kit), a dialog's button in the accent by day, 4.34 to 4.43
+# contrast | * | Cancel |
+# contrast | * | Not now |
+# contrast | * | Keep |
+# contrast | ayah_note | Save |
+# FloatingPane.kt:120-124 (kit), the words of a chosen pane over what lies behind it, by night, 3.48 to 4.32
+# contrast | lesson | Shown |
+# contrast | model_failed | Hidden |
+# contrast | model_failed | Try again |
+# contrast | index | Surahs |

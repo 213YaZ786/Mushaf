@@ -174,7 +174,7 @@ fun KhatmahSheet(page: Int, onGo: (Int) -> Unit, onClose: () -> Unit) {
 private fun DaysRead() {
     val store: SettingsStore = koinInject()
     val settings by store.settings.collectAsState()
-    val today = remember { java.time.LocalDate.now().toEpochDay() }
+    val today = remember { Days.now().toEpochDay() }
     // The locale read from LocalConfiguration, as NonObservableLocaleDetector asks, so a language change redraws
     // (https://raw.githubusercontent.com/androidx/androidx/androidx-main/compose/ui/ui-lint/src/main/java/androidx/compose/ui/lint/NonObservableLocaleDetector.kt).
     val locale = androidx.compose.ui.platform.LocalConfiguration.current.locales[0]

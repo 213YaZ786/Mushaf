@@ -1,7 +1,20 @@
 package org.mushaf.app.core.reading
 
+import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneId
+
 /** The days read (epoch days), as a streak and a calendar. */
 object Days {
+
+    /**
+     * LocalDate's own now(), its instant taken from System.currentTimeMillis, which a test can set.
+     * https://raw.githubusercontent.com/openjdk/jdk/master/src/java.base/share/classes/java/time/LocalDate.java#L259-L263
+     */
+    fun now(): LocalDate {
+        val now = Instant.ofEpochMilli(System.currentTimeMillis())
+        return LocalDate.ofInstant(now, ZoneId.systemDefault())
+    }
 
     /** Days in a row up to [today], or up to yesterday when today is not read yet. */
     fun streak(days: Collection<Long>, today: Long): Int {

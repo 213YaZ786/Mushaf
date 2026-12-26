@@ -1,7 +1,11 @@
+<img src="fastlane/metadata/android/en-US/images/icon.png" width="96" alt="">
+
 # Mushaf
 
 The Quran as printed in Madinah, with its meaning, its recitation and help
 to learn it by heart. No account, no tracking, no ads.
+
+## What it does
 
 - The Madinah mushaf page by page, in the King Fahd Complex's own fonts,
   or with the tajweed in colour and its legend; two pages side by side on a
@@ -35,8 +39,17 @@ to learn it by heart. No account, no tracking, no ads.
 
 ## Install
 
-Download the APK from [Releases](https://github.com/213YaZ786/Mushaf/releases)
-and install it. Android 12 or newer.
+Android 12 or newer. Install and update it with
+[Store](https://github.com/213YaZ786/Store), or download the APK from
+[Releases](https://github.com/213YaZ786/Mushaf/releases).
+
+## Check the file
+
+Each release gives the file's SHA-512 and SHA-256 and the SHA-256 of the certificate that signed it.
+
+- The file: `sha512sum Mushaf-<version>.apk` must give the release's line.
+- The certificate: `apksigner verify --print-certs Mushaf-<version>.apk` must give `8b92df3096399ba496eac3b04cc43516f881165c8f6a7cd832ab5eb1f48179ec`.
+- Where it was built: `gh attestation verify Mushaf-<version>.apk -R 213YaZ786/Mushaf`.
 
 ## Privacy
 
@@ -71,6 +84,7 @@ against its fingerprint when it is downloaded.
 - Speech recognition: [Tarteel](https://huggingface.co/tarteel-ai/whisper-base-ar-quran)'s
   Quran model (Apache-2.0), run by [whisper.cpp](https://github.com/ggml-org/whisper.cpp) (MIT).
 
-## Licence
+## Thanks
 
-MIT. Icons from Google's Material Icons, Apache License 2.0.
+MIT. Icons from Google's Material Icons, Apache License 2.0. The themed icon is written in Aref Ruqaa, SIL Open Font License 1.1.
+A file of yours that cannot be read is set aside as [Amethyst](https://github.com/vitorpamplona/amethyst) does (MIT).

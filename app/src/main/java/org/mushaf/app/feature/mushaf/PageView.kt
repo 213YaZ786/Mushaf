@@ -86,7 +86,11 @@ import org.mushaf.app.core.quran.MushafPage
 import org.mushaf.app.core.quran.PageLayout
 import org.mushaf.app.core.quran.PageLine
 import org.mushaf.app.core.quran.Word
+import org.mushaf.app.ui.component.LABEL_CONTRAST
 import org.mushaf.app.ui.component.ZoneSurface
+import org.mushaf.app.ui.component.readableOver
+import org.mushaf.app.ui.component.washedGround
+import org.mushaf.app.ui.glass.LocalGlass
 
 /** How a word is shown while memorising. */
 enum class WordShow { ALL, FIRST_LETTER, HIDDEN }
@@ -151,6 +155,11 @@ fun PageView(
     // reads; cream paper keeps its own ink (2026-10-10).
     val color = if (cream) LocalContentColor.current else pageInk(scheme)
     val mark = scheme.primaryContainer.copy(alpha = 0.55f)
+    // The word heard is read on its mark over the page, not on the container drawn opaque.
+    val look = LocalGlass.current
+    val dark = scheme.background.luminance() < 0.5f
+    val ground = if (cream) (if (dark) CREAM_DARK else CREAM).first else if (dark) look?.ground ?: scheme.background else pageDayGround(scheme, look)
+    val lit = readableOver(washedGround(ground, mark), scheme.onPrimaryContainer, color, LABEL_CONTRAST)
     val reduce = reducedMotion()
 
     // What plays once the page is in front of the reader.
@@ -290,6 +299,7 @@ fun PageView(
                                 glyphs = print != null,
                                 style = style,
                                 mark = mark,
+                                lit = lit,
                                 marked = marked,
                                 heard = heard,
                                 heardWord = heardWord,
@@ -323,6 +333,7 @@ private fun WordsLine(
     glyphs: Boolean,
     style: TextStyle,
     mark: Color,
+    lit: Color,
     marked: AyahKey?,
     heard: AyahKey?,
     heardWord: Int?,
@@ -370,7 +381,7 @@ private fun WordsLine(
                 }
                 val base = when {
                     slip -> scheme.error
-                    now -> scheme.onPrimaryContainer
+                    now -> lit
                     said -> scheme.primary
                     else -> style.color
                 }

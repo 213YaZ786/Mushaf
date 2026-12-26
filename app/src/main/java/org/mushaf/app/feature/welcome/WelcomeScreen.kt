@@ -65,6 +65,7 @@ import org.mushaf.app.ui.component.BoldButton
 import org.mushaf.app.ui.component.LoadingMark
 import org.mushaf.app.ui.component.QuietButton
 import org.mushaf.app.ui.component.ZoneSurface
+import org.mushaf.app.ui.component.chosenTint
 import org.mushaf.app.ui.component.rememberHaptics
 import org.mushaf.app.ui.glass.LocalGlass
 import org.mushaf.app.ui.glass.glassZone
@@ -292,7 +293,9 @@ private fun PageContent(
             LoadingMark(size = 160.dp)
         } else {
             Box(Modifier.size(80.dp).accentDisc(), contentAlignment = Alignment.Center) {
-                Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.onPrimaryContainer, modifier = Modifier.size(40.dp))
+                val look = LocalGlass.current
+                val scheme = MaterialTheme.colorScheme
+                Icon(icon, contentDescription = null, tint = if (look == null) scheme.onPrimaryContainer else chosenTint(look, scheme), modifier = Modifier.size(40.dp))
             }
         }
         // Every title in the accent (the user, 2026-10-31), as Modules' SettingsSectionTitle.
