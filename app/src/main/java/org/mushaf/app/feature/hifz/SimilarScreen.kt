@@ -9,7 +9,11 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.wrapContentHeight
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -42,6 +46,7 @@ import org.mushaf.app.ui.component.FloatingAction
 import org.mushaf.app.ui.component.FloatingFrame
 import org.mushaf.app.ui.component.FloatingTop
 import org.mushaf.app.ui.component.LoadingMark
+import org.mushaf.app.ui.component.PageGutter
 import org.mushaf.app.ui.component.ZoneSurface
 import org.mushaf.app.ui.icon.AppIcons
 import org.mushaf.app.ui.theme.quranFont
@@ -103,8 +108,8 @@ fun SimilarScreen(onBack: () -> Unit, onOpen: (AyahKey) -> Unit) {
                 state = listState,
                 contentPadding = PaddingValues(
                     top = padding.calculateTopPadding() + 8.dp,
-                    start = LocalReadableInset.current + 12.dp,
-                    end = LocalReadableInset.current + 12.dp,
+                    start = LocalReadableInset.current + PageGutter,
+                    end = LocalReadableInset.current + PageGutter,
                     bottom = 24.dp
                 ),
                 verticalArrangement = Arrangement.spacedBy(10.dp),
@@ -144,7 +149,7 @@ private fun AyahLine(key: AyahKey, words: List<String>, shared: BooleanArray, fo
         style = MaterialTheme.typography.labelLarge,
         color = MaterialTheme.colorScheme.primary,
         // A tap opens it in the mushaf.
-        modifier = Modifier.clickable { onOpen(key) }.padding(bottom = 4.dp)
+        modifier = Modifier.clip(RoundedCornerShape(12.dp)).clickable(role = Role.Button) { onOpen(key) }.heightIn(min = 48.dp).wrapContentHeight()
     )
     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp), modifier = Modifier.fillMaxWidth()) {

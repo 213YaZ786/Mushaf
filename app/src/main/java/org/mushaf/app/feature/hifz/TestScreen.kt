@@ -5,6 +5,7 @@ import android.content.pm.PackageManager
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -33,7 +34,10 @@ import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.TextStyle
@@ -138,8 +142,14 @@ fun TestScreen(onBack: () -> Unit) {
                 )
                 return@Column
             }
+            // What goes on takes the place of the question and the score: nothing under the finger moves.
             Text(
-                if (asked == 0) stringResource(R.string.what_comes_after) else stringResource(R.string.test_score, right, asked),
+                when {
+                    heard.failed -> stringResource(R.string.mic_failed)
+                    heard.listening -> stringResource(R.string.listening_next)
+                    asked == 0 -> stringResource(R.string.what_comes_after)
+                    else -> stringResource(R.string.test_score, right, asked)
+                },
                 style = MaterialTheme.typography.labelLarge,
                 color = MaterialTheme.colorScheme.primary,
                 textAlign = TextAlign.Center,
@@ -164,26 +174,21 @@ fun TestScreen(onBack: () -> Unit) {
                         q.nextWords.forEachIndexed { i, w ->
                             val mark = heard.marks[i]
                             val visible = shown || (mark != null && mark != Heard.SKIPPED)
-                            Text(
-                                if (visible) w else "⋯",
-                                style = TextStyle(fontFamily = font, fontSize = 28.sp),
-                                color = when {
-                                    mark == Heard.SKIPPED -> MaterialTheme.colorScheme.error
-                                    mark != null -> MaterialTheme.colorScheme.primary
-                                    else -> MaterialTheme.colorScheme.onSurfaceVariant
-                                }
-                            )
+                            val style = TextStyle(fontFamily = font, fontSize = 28.sp)
+                            val color = when {
+                                mark == Heard.SKIPPED -> MaterialTheme.colorScheme.error
+                                mark != null -> MaterialTheme.colorScheme.primary
+                                else -> MaterialTheme.colorScheme.onSurfaceVariant
+                            }
+                            // The word keeps its room while hidden, so no line wraps again as it is said.
+                            Box(contentAlignment = Alignment.Center) {
+                                Text(w, style = style, color = color, modifier = if (visible) Modifier else Modifier.alpha(0f).clearAndSetSemantics {})
+                                if (!visible) Text("⋯", style = style, color = color)
+                            }
                         }
                     }
                 }
             }
-            val status = when {
-                heard.failed -> stringResource(R.string.mic_failed)
-                heard.listening -> stringResource(R.string.listening_next)
-                else -> null
-            }
-            if (status != null) Text(status, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary,
-                textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(top = 10.dp))
             VoiceNotice(gate)
             Spacer(Modifier.height(16.dp))
             EvenRows(minSlot = 64.dp) {

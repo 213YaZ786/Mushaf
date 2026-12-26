@@ -28,6 +28,8 @@ import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.toClipEntry
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextAlign
@@ -68,6 +70,7 @@ import org.mushaf.app.core.quran.Word
 import org.mushaf.app.data.quran.Quran
 import org.mushaf.app.ui.component.FloatingAction
 import org.mushaf.app.ui.component.FloatingPane
+import org.mushaf.app.ui.component.PageGutter
 import org.mushaf.app.ui.component.rememberHaptics
 import org.mushaf.app.ui.icon.AppIcons
 
@@ -133,7 +136,7 @@ fun AyahSheet(
         Modifier
             .fillMaxWidth()
             .navigationBarsPadding()
-            .padding(12.dp),
+            .padding(horizontal = PageGutter, vertical = 12.dp),
         contentAlignment = Alignment.BottomCenter
     ) {
         FloatingPane(shape = RoundedCornerShape(28.dp), modifier = Modifier.widthIn(max = 640.dp).fillMaxWidth()) {
@@ -205,15 +208,14 @@ fun AyahSheet(
                 if (repeating) ChoiceDialog(
                     title = stringResource(R.string.repeat_from_to, word.key.toString()),
                     options = passageEnds.map { it to if (it == word.key) stringResource(R.string.ayah_only, it.toString()) else it.toString() },
-                    selected = null,
-                    onSelect = { end -> repeating = false; if (end != null) onRepeat(word.key, end) },
-                    onDismiss = { repeating = false }
+                    onPick = { end -> repeating = false; onRepeat(word.key, end) },
+                    onDismiss = { repeating = false },
+                    cancel = stringResource(R.string.cancel)
                 )
                 if (sharing) ChoiceDialog(
                     title = stringResource(R.string.share),
                     options = listOf(0 to stringResource(R.string.share_image_meaning), 1 to stringResource(R.string.share_image), 2 to stringResource(R.string.share_text)),
-                    selected = null,
-                    onSelect = { how ->
+                    onPick = { how ->
                         sharing = false
                         if (how == 2) {
                             val send = Intent(Intent.ACTION_SEND).setType("text/plain")
@@ -238,7 +240,8 @@ fun AyahSheet(
                             AyahCard.share(context, card, resources.getString(R.string.share_caption, reference))
                         }
                     },
-                    onDismiss = { sharing = false }
+                    onDismiss = { sharing = false },
+                    cancel = stringResource(R.string.cancel)
                 )
                 if (writing) NoteDialog(reference, note.orEmpty(), onDone = { text ->
                     marks.setNote(word.key, text)
@@ -259,15 +262,16 @@ fun AyahSheet(
 @Composable
 private fun NoteDialog(reference: String, initial: String, onDone: (String) -> Unit, onCancel: () -> Unit) {
     var text by remember { mutableStateOf(initial) }
+    val name = stringResource(R.string.note_on, reference)
     ZoneAlertDialog(
         onDismissRequest = onCancel,
-        title = { Text(stringResource(R.string.note_on, reference)) },
+        title = { Text(name) },
         text = {
             OutlinedTextField(
                 value = text,
                 onValueChange = { text = it },
                 minLines = 3,
-                modifier = Modifier.fillMaxWidth()
+                modifier = Modifier.fillMaxWidth().semantics { contentDescription = name }
             )
         },
         confirmButton = { TextButton(onClick = { onDone(text) }) { Text(if (text.isBlank() && initial.isNotBlank()) stringResource(R.string.remove) else stringResource(R.string.save)) } },

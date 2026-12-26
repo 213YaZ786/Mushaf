@@ -67,7 +67,6 @@
     <string name="language_system">Wie das Telefon</string>
     <string name="close">Schließen</string>
     <string name="skip">Überspringen</string>
-    <string name="welcome_title">Willkommen bei Mushaf</string>
     <string name="welcome_intro">Der Koran, wie er in Medina gedruckt wird, mit seiner Bedeutung, seiner Rezitation und Hilfe beim Auswendiglernen. Kein Konto, kein Tracking, keine Werbung.</string>
     <string name="welcome_tap">Tippe auf die Seite, um die Steuerung ein- oder auszublenden.</string>
     <string name="welcome_hold">Halte ein Wort gedrückt für seine Bedeutung, die Übersetzung des Verses, seinen Tafsir und seine Rezitation.</string>

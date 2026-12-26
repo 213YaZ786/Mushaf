@@ -67,7 +67,6 @@
     <string name="language_system">مثل الهاتف</string>
     <string name="close">إغلاق</string>
     <string name="skip">تخطٍّ</string>
-    <string name="welcome_title">مرحبًا بك في مصحف</string>
     <string name="welcome_intro">القرآن كما طُبع في المدينة المنورة، مع معانيه وتلاوته وعون على حفظه. بلا حساب ولا تتبّع ولا إعلانات.</string>
     <string name="welcome_tap">المس الصفحة لإظهار أدوات التحكم أو إخفائها.</string>
     <string name="welcome_hold">اضغط مطوّلًا على كلمة لمعناها، وترجمة الآية، وتفسيرها، وتلاوتها.</string>

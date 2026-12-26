@@ -74,14 +74,15 @@ import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.style.TextAlign
 import org.mushaf.app.feature.common.IconControl
 import org.mushaf.app.feature.common.EvenRows
 import org.mushaf.app.data.khatmah.Khatmah
 import org.mushaf.app.data.quran.Script
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.togetherWith
-import androidx.compose.animation.core.tween
+import androidx.compose.animation.SizeTransform
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.pager.PagerState
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.Brush
@@ -95,7 +96,8 @@ import kotlinx.coroutines.delay
 import org.mushaf.app.core.quran.PageLine
 import org.mushaf.app.data.quran.Riwayat
 import org.mushaf.app.feature.hifz.Spot
-import org.mushaf.app.ui.component.Glide
+import org.mushaf.app.ui.component.PageGutter
+import org.mushaf.app.ui.component.WholeText
 import org.mushaf.app.ui.component.reducedMotion
 import org.mushaf.app.ui.theme.quranFont
 import org.mushaf.app.ui.theme.basmalaFor
@@ -169,6 +171,13 @@ fun MushafScreen(
     var khatmahOpen by remember { mutableStateOf(false) }
     val khatmah: Khatmah = koinInject()
     val reduce = reducedMotion()
+    val motion = MaterialTheme.motionScheme
+    // The ayah's sheet waits until the ayah has lit up from the word held.
+    var lit by remember { mutableStateOf(false) }
+    LaunchedEffect(opened != null) {
+        if (opened != null && !reduce) delay(LIT_AFTER_MS)
+        lit = opened != null
+    }
     // A riwayah just chosen: its name in the top pill a moment, the pages written again.
     val riwayat: Riwayat = koinInject()
     val announced by riwayat.announced.collectAsState()
@@ -285,9 +294,12 @@ fun MushafScreen(
         val background = scheme.background
         var pagerAt by remember { mutableStateOf(androidx.compose.ui.geometry.Offset.Zero) }
         var window by remember { mutableStateOf(androidx.compose.ui.geometry.Size.Zero) }
-        val paper: androidx.compose.ui.graphics.drawscope.DrawScope.() -> Unit = remember(cream, look, background, tint) {
-            if (cream != null) {
-                { drawRect(cream.first) }
+        // Pure black: the page is the ground's black, neither tint nor halo on it; the cream paper stays cream.
+        val plain = cream?.first ?: background.takeIf { dark && settings.pureBlack }
+        val light = if (dark) plain ?: look?.ground ?: background else androidx.compose.ui.graphics.Color.White
+        val paper: androidx.compose.ui.graphics.drawscope.DrawScope.() -> Unit = remember(plain, look, background, tint) {
+            if (plain != null) {
+                { drawRect(plain) }
             } else {
                 {
                     drawGround(look, background, pagerAt, window)
@@ -315,7 +327,7 @@ fun MushafScreen(
             val key = heardKey ?: return@LaunchedEffect
             if (!settings.followVoice) return@LaunchedEffect
             val page = quran.pageOf(key)
-            if (page !in current until current + perItem) pager.animateScrollToPage((page - 1) / perItem)
+            if (page !in current until current + perItem) pager.animateScrollToPage((page - 1) / perItem, animationSpec = motion.slowEffectsSpec())
         }
         // A page asked for by the index or a search.
         val goTo by reader.goTo.collectAsState()
@@ -338,8 +350,8 @@ fun MushafScreen(
             top = {
                 AnimatedVisibility(
                     visible = chrome,
-                    enter = fadeIn() + slideInVertically { -it / 2 },
-                    exit = fadeOut() + slideOutVertically { -it / 2 }
+                    enter = fadeIn(motion.defaultEffectsSpec()) + slideInVertically(motion.defaultSpatialSpec()) { -it / 2 },
+                    exit = fadeOut(motion.defaultEffectsSpec()) + slideOutVertically(motion.defaultSpatialSpec()) { -it / 2 }
                 ) {
                     val surah = meta?.let { m -> pageSurah(m.pageStart, current)?.let { m.surahs[it - 1] } }
                     FloatingTop(
@@ -350,15 +362,16 @@ fun MushafScreen(
                             FloatingPane(shape = CircleShape, onClick = { haptics.tick(); onOpenIndex() }) {
                                 AnimatedContent(
                                     targetState = announced?.label ?: surah?.title ?: " ",
-                                    transitionSpec = { fadeIn(tween(260)) togetherWith fadeOut(tween(200)) },
+                                    transitionSpec = {
+                                        fadeIn(motion.defaultEffectsSpec()) togetherWith fadeOut(motion.defaultEffectsSpec()) using
+                                            SizeTransform { _, _ -> motion.defaultSpatialSpec() }
+                                    },
+                                    contentAlignment = Alignment.Center,
                                     label = "title"
                                 ) { title ->
-                                    Text(
-                                        title,
-                                        style = MaterialTheme.typography.titleMedium,
-                                        maxLines = 1,
-                                        modifier = Modifier.padding(horizontal = 18.dp, vertical = 10.dp)
-                                    )
+                                    Box(Modifier.heightIn(min = 48.dp).padding(horizontal = 18.dp, vertical = 10.dp), contentAlignment = Alignment.Center) {
+                                        WholeText(title, style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
+                                    }
                                 }
                             }
                         }
@@ -367,7 +380,7 @@ fun MushafScreen(
             },
             overlay = {
                 Column(
-                    Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(12.dp),
+                    Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(horizontal = PageGutter, vertical = 12.dp),
                     verticalArrangement = Arrangement.spacedBy(10.dp),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
@@ -384,23 +397,31 @@ fun MushafScreen(
                         if (!heard.playing) unfolded = true
                     }
                     AnimatedVisibility(
-                        visible = heard.active && opened == null && unfolded,
-                        enter = fadeIn() + slideInVertically { it / 2 },
-                        exit = fadeOut() + slideOutVertically { it }
+                        visible = heard.active && opened == null,
+                        enter = fadeIn(motion.defaultEffectsSpec()) + slideInVertically(motion.defaultSpatialSpec()) { it / 2 },
+                        exit = fadeOut(motion.defaultEffectsSpec()) + slideOutVertically(motion.defaultSpatialSpec()) { it }
                     ) {
-                        Box(Modifier.pointerInput(Unit) {
-                            awaitEachGesture {
-                                awaitFirstDown(requireUnconsumed = false, pass = androidx.compose.ui.input.pointer.PointerEventPass.Initial)
-                                touched++
-                            }
-                        }) { ListenPane() }
-                    }
-                    AnimatedVisibility(
-                        visible = heard.active && opened == null && !unfolded,
-                        enter = fadeIn() + slideInVertically { it },
-                        exit = fadeOut() + slideOutVertically { it }
-                    ) {
-                        org.mushaf.app.feature.listen.ListenStrip { haptics.tick(); unfolded = true; touched++ }
+                        // One place for both, its foot still: the pane turns into the strip and back.
+                        // https://raw.githubusercontent.com/androidx/androidx/androidx-main/compose/animation/animation/src/commonMain/kotlin/androidx/compose/animation/AnimatedContent.kt#AnimatedContent
+                        AnimatedContent(
+                            targetState = unfolded,
+                            transitionSpec = {
+                                fadeIn(motion.defaultEffectsSpec()) togetherWith fadeOut(motion.defaultEffectsSpec()) using
+                                    SizeTransform(clip = false, sizeAnimationSpec = { _, _ -> motion.defaultSpatialSpec() })
+                            },
+                            contentAlignment = Alignment.BottomCenter,
+                            label = "listen"
+                        ) { targetState ->
+                            // A touch anywhere on the pane keeps it open, seen before its controls take it.
+                            // https://raw.githubusercontent.com/androidx/androidx/androidx-main/compose/foundation/foundation/src/commonMain/kotlin/androidx/compose/foundation/gestures/TapGestureDetector.kt#awaitFirstDown
+                            if (!targetState) org.mushaf.app.feature.listen.ListenStrip { haptics.tick(); unfolded = true; touched++ }
+                            else Box(Modifier.pointerInput(Unit) {
+                                awaitEachGesture {
+                                    awaitFirstDown(requireUnconsumed = false, pass = androidx.compose.ui.input.pointer.PointerEventPass.Initial)
+                                    touched++
+                                }
+                            }) { ListenPane() }
+                        }
                     }
                     val s = session
                     val pageWords by produceState(emptyList<Word>(), s != null, current, perItem) {
@@ -411,8 +432,8 @@ fun MushafScreen(
                 }
                 AnimatedVisibility(
                     visible = chrome && opened == null && !legend && !khatmahOpen && !heard.active && session == null,
-                    enter = fadeIn() + scaleIn(initialScale = 0.9f),
-                    exit = fadeOut() + scaleOut(targetScale = 0.9f),
+                    enter = fadeIn(motion.defaultEffectsSpec()) + scaleIn(motion.defaultSpatialSpec(), initialScale = 0.92f),
+                    exit = fadeOut(motion.defaultEffectsSpec()) + scaleOut(motion.defaultSpatialSpec(), targetScale = 0.92f),
                     modifier = Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(bottom = 16.dp)
                 ) {
                     val juz = meta?.juz?.lastOrNull { it.page <= current }?.n
@@ -439,7 +460,7 @@ fun MushafScreen(
                         PagePill(current, if (spread) current + 1 else null, juz, quarter, m) { haptics.tick(); khatmahOpen = true }
                     }
                     // The whole width used: one line where it fits, else the actions on one line and the page under them.
-                    BoxWithConstraints(Modifier.padding(horizontal = 12.dp).widthIn(max = 720.dp).fillMaxWidth()) {
+                    BoxWithConstraints(Modifier.padding(horizontal = PageGutter).widthIn(max = 720.dp).fillMaxWidth()) {
                         if (maxWidth >= 600.dp) {
                             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                 pill(Modifier.weight(1f))
@@ -455,26 +476,24 @@ fun MushafScreen(
                 }
                 AnimatedVisibility(
                     visible = khatmahOpen && opened == null,
-                    enter = fadeIn() + slideInVertically { it / 2 },
-                    exit = fadeOut() + slideOutVertically { it / 2 },
+                    enter = fadeIn(motion.defaultEffectsSpec()) + slideInVertically(motion.defaultSpatialSpec()) { it / 2 },
+                    exit = fadeOut(motion.defaultEffectsSpec()) + slideOutVertically(motion.defaultSpatialSpec()) { it / 2 },
                     modifier = Modifier.align(Alignment.BottomCenter)
                 ) {
                     KhatmahSheet(current, onGo = { p -> khatmahOpen = false; reader.go(p) }) { khatmahOpen = false }
                 }
                 AnimatedVisibility(
                     visible = legend && opened == null,
-                    enter = fadeIn() + slideInVertically { it / 2 },
-                    exit = fadeOut() + slideOutVertically { it / 2 },
+                    enter = fadeIn(motion.defaultEffectsSpec()) + slideInVertically(motion.defaultSpatialSpec()) { it / 2 },
+                    exit = fadeOut(motion.defaultEffectsSpec()) + slideOutVertically(motion.defaultSpatialSpec()) { it / 2 },
                     modifier = Modifier.align(Alignment.BottomCenter)
                 ) {
                     TajweedLegend(dark) { legend = false }
                 }
                 AnimatedVisibility(
-                    visible = opened != null,
-                    // Once the ayah has lit up from the word held.
-                    enter = fadeIn(tween(240, delayMillis = if (reduce) 0 else 260)) +
-                        slideInVertically(tween(420, delayMillis = if (reduce) 0 else 260, easing = Glide)) { it / 2 },
-                    exit = fadeOut() + slideOutVertically { it / 2 },
+                    visible = opened != null && lit,
+                    enter = fadeIn(motion.defaultEffectsSpec()) + slideInVertically(motion.defaultSpatialSpec()) { it / 2 },
+                    exit = fadeOut(motion.defaultEffectsSpec()) + slideOutVertically(motion.defaultSpatialSpec()) { it / 2 },
                     modifier = Modifier.align(Alignment.BottomCenter)
                 ) {
                     var last by remember { mutableStateOf(opened) }
@@ -503,7 +522,7 @@ fun MushafScreen(
                     beyondViewportPageCount = 1,
                     modifier = Modifier
                         .fillMaxSize()
-                        .then(if (cream != null) Modifier.background(cream.first) else Modifier.background(tint))
+                        .then(if (plain != null) Modifier.background(plain) else Modifier.background(tint))
                         .onGloballyPositioned {
                             pagerAt = it.positionInRoot()
                             window = it.findRootCoordinates().size.let { s -> androidx.compose.ui.geometry.Size(s.width.toFloat(), s.height.toFloat()) }
@@ -521,7 +540,7 @@ fun MushafScreen(
                             Modifier
                                 .fillMaxSize()
                                 .then(if (item == pager.currentPage) Modifier.pageZoom(zoom) else Modifier)
-                                .then(if (reduce) Modifier else Modifier.pageCurl(pager, item, paper) { grab })
+                                .then(if (reduce) Modifier else Modifier.pageCurl(pager, item, paper, light) { grab })
                                 // A page that scrolls takes the bars at its top and foot as content padding
                                 // (below), so it runs under the bars to the window's edges; only the sides stay clear.
                                 // https://developer.android.com/develop/ui/compose/layouts/insets
@@ -632,19 +651,14 @@ private fun pageSurah(pageStart: List<String>, page: Int): Int? =
 @Composable
 private fun PagePill(page: Int, second: Int?, juz: Int?, quarter: Int?, modifier: Modifier, onClick: () -> Unit) {
     // A tap opens the khatmah.
-    FloatingPane(shape = CircleShape, onClick = onClick, modifier = modifier.height(48.dp)) {
+    FloatingPane(shape = CircleShape, onClick = onClick, modifier = modifier) {
         val pages = if (second != null) stringResource(R.string.pages_range, page, second) else stringResource(R.string.page_title, page)
         val place = buildList {
             juz?.let { add(stringResource(R.string.juz_n, it)) }
             quarter?.let { add(hizbLabel(it)) }
         }.joinToString(", ") // as AOSP Dialer's CallLogEntryText.java joinSecondaryTextComponents (https://android.googlesource.com/platform/packages/apps/Dialer/+/refs/heads/main/java/com/android/dialer/calllogutils/CallLogEntryText.java)
-        Box(Modifier.fillMaxSize().padding(horizontal = 18.dp), contentAlignment = Alignment.Center) {
-            Text(
-                if (place.isEmpty()) pages else "$pages, $place",
-                style = MaterialTheme.typography.labelLarge,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
-            )
+        Box(Modifier.fillMaxWidth().heightIn(min = 48.dp).padding(horizontal = 18.dp, vertical = 4.dp), contentAlignment = Alignment.Center) {
+            WholeText(if (place.isEmpty()) pages else "$pages, $place", style = MaterialTheme.typography.labelLarge, textAlign = TextAlign.Center)
         }
     }
 }
@@ -690,3 +704,6 @@ internal val CREAM_DARK = androidx.compose.ui.graphics.Color(0xFF1F1B15) to andr
 
 /** The recitation's pane folds this long after the last touch while it plays. */
 private const val FOLD_AFTER_MS = 4_000L
+
+/** The time an ayah takes to light up from the word held. */
+private const val LIT_AFTER_MS = 260L

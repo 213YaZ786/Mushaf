@@ -12,7 +12,9 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.ui.unit.sp
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
@@ -37,7 +39,6 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.draw.clip
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.border
 import androidx.compose.foundation.background
 import org.mushaf.app.data.settings.SettingsStore
@@ -50,6 +51,7 @@ import org.mushaf.app.data.quran.Quran
 import org.mushaf.app.ui.component.BoldButton
 import org.mushaf.app.ui.component.FloatingAction
 import org.mushaf.app.ui.component.FloatingPane
+import org.mushaf.app.ui.component.PageGutter
 import org.mushaf.app.ui.component.QuietButton
 import org.mushaf.app.ui.component.ZoneAlertDialog
 import org.mushaf.app.ui.component.rememberHaptics
@@ -73,9 +75,10 @@ fun KhatmahSheet(page: Int, onGo: (Int) -> Unit, onClose: () -> Unit) {
     var fromHere by remember { mutableStateOf(false) }
     var ending by remember { mutableStateOf(false) }
 
-    Box(Modifier.fillMaxWidth().navigationBarsPadding().padding(12.dp), contentAlignment = Alignment.BottomCenter) {
+    Box(Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = PageGutter, vertical = 12.dp), contentAlignment = Alignment.BottomCenter) {
         FloatingPane(shape = RoundedCornerShape(28.dp), modifier = Modifier.widthIn(max = 640.dp).fillMaxWidth()) {
-            Column(Modifier.padding(20.dp)) {
+            // Scrolled under a height, as the ayah's sheet; whole on a phone upright.
+            Column(Modifier.heightIn(max = 680.dp).verticalScroll(rememberScrollState()).padding(20.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(stringResource(R.string.khatmah), style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
                     FloatingAction(AppIcons.Close, stringResource(R.string.close), onClose)
@@ -227,7 +230,7 @@ private fun DaysRead() {
                 Box(
                     Modifier
                         .weight(1f)
-                        .height(34.dp)
+                        .heightIn(min = 34.dp)
                         .clip(RoundedCornerShape(6.dp))
                         .background(if (on) scheme.primary else scheme.surfaceVariant.copy(alpha = if (d > today) 0.25f else 0.7f))
                         .then(if (d == today) Modifier.border(1.5.dp, scheme.primary, RoundedCornerShape(6.dp)) else Modifier),
@@ -242,8 +245,8 @@ private fun DaysRead() {
                         )
                         Text(
                             remember(d, locale) { NumberFormat.getInstance(locale).format(java.time.LocalDate.ofEpochDay(d).dayOfMonth) },
-                            style = MaterialTheme.typography.labelSmall.copy(fontSize = 8.sp, lineHeight = 9.sp),
-                            color = (if (on) scheme.onPrimary else scheme.onSurfaceVariant).copy(alpha = 0.75f)
+                            style = MaterialTheme.typography.labelSmall,
+                            color = if (on) scheme.onPrimary else scheme.onSurfaceVariant
                         )
                     }
                 }

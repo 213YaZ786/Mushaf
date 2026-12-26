@@ -67,7 +67,6 @@
     <string name="ayah_only">Faqat %1$s</string>
     <string name="close">Yopish</string>
     <string name="skip">O‘tkazib yuborish</string>
-    <string name="welcome_title">Mushafga xush kelibsiz</string>
     <string name="welcome_intro">Madinada chop etilganidek Qur’on: ma’nosi, qiroati va yod olishga yordam bilan. Hisobsiz, kuzatuvsiz, reklamasiz.</string>
     <string name="welcome_tap">Boshqaruvlarni ko‘rsatish yoki yashirish uchun sahifaga bosing.</string>
     <string name="welcome_hold">Ma’nosi, oyat tarjimasi, tafsiri va qiroati uchun so‘zni bosib turing.</string>

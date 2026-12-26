@@ -67,7 +67,6 @@
     <string name="ayah_only">Yalnızca %1$s</string>
     <string name="close">Kapat</string>
     <string name="skip">Geç</string>
-    <string name="welcome_title">Mushaf\'a hoş geldiniz</string>
     <string name="welcome_intro">Medine\'de basıldığı hâliyle Kur\'an; anlamı, tilaveti ve ezberlemek için yardımla. Hesap yok, takip yok, reklam yok.</string>
     <string name="welcome_tap">Kontrolleri göstermek ya da gizlemek için sayfaya dokunun.</string>
     <string name="welcome_hold">Anlamı, ayetin meali, tefsiri ve tilaveti için bir kelimeye basılı tutun.</string>

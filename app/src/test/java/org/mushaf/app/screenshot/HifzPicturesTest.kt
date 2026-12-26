@@ -35,7 +35,9 @@ class HifzPicturesTest : ScreenshotBase() {
     @Test
     fun aPageRevised() {
         openHifz()
-        tap(string(R.string.page_title, 562), SHEET_MS)
+        // The button at the top: the map's square bears the page's name too.
+        tapFirst(string(R.string.page_title, 562))
+        rest(SHEET_MS)
         shot("revision")
     }
 

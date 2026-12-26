@@ -37,6 +37,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.launch
@@ -44,7 +46,7 @@ import org.koin.compose.koinInject
 import org.mushaf.app.R
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.pluralStringResource
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.BoxWithConstraints
 import org.mushaf.app.feature.common.TextControl
 import org.mushaf.app.feature.common.EvenRows
@@ -281,12 +283,15 @@ private fun PageMap(hifz: Hifz, onOpenMushaf: () -> Unit) {
         for (j in m.juz) {
             val end = m.juz.getOrNull(j.n)?.page ?: 605
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(3.dp)) {
-                Text("${j.n}", style = MaterialTheme.typography.labelSmall, modifier = Modifier.width(23.dp))
+                Text("${j.n}", style = MaterialTheme.typography.labelSmall, modifier = Modifier.widthIn(min = 23.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(3.dp)) {
                     for (p in j.page until end) {
                         val s = byPage[p]
+                        val name = stringResource(R.string.page_title, p)
                         Box(
                             Modifier
+                                // https://developer.android.com/develop/ui/compose/accessibility/semantics
+                                .semantics { contentDescription = name }
                                 .size(cell)
                                 .clip(RoundedCornerShape(3.dp))
                                 .then(

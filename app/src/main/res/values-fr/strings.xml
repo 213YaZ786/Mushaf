@@ -67,7 +67,6 @@
     <string name="language_system">Comme le téléphone</string>
     <string name="close">Fermer</string>
     <string name="skip">Passer</string>
-    <string name="welcome_title">Bienvenue dans Mushaf</string>
     <string name="welcome_intro">Le Coran tel qu\'imprimé à Médine, avec son sens, sa récitation et de l\'aide pour l\'apprendre par cœur. Sans compte, sans pistage, sans publicité.</string>
     <string name="welcome_tap">Touchez la page pour afficher ou masquer les commandes.</string>
     <string name="welcome_hold">Restez appuyé sur un mot pour son sens, la traduction du verset, son tafsir et sa récitation.</string>

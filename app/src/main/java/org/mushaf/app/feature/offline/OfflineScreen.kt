@@ -1,6 +1,8 @@
 package org.mushaf.app.feature.offline
 
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
@@ -139,7 +141,7 @@ private fun PackRow(pack: Pack, title: String, size: String) {
         }
     }
     val running = progress?.running == true
-    Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp)) {
+    Box(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 Text(title, style = MaterialTheme.typography.titleMedium)
@@ -170,6 +172,7 @@ private fun PackRow(pack: Pack, title: String, size: String) {
                 else -> BoldButton(onClick = { haptics.done(); offline.start(pack) }) { Text(if (kept > 0) stringResource(R.string.finish) else stringResource(R.string.keep)) }
             }
         }
-        if (running) LinearProgressIndicator(progress = { kept / pack.total.toFloat() }, modifier = Modifier.fillMaxWidth().padding(top = 8.dp))
+        // In the row's own foot, so the packs under it stay in place.
+        if (running) LinearProgressIndicator(progress = { kept / pack.total.toFloat() }, modifier = Modifier.align(Alignment.BottomCenter).fillMaxWidth().offset(y = 8.dp))
     }
 }

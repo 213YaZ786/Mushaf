@@ -53,7 +53,12 @@ fun SearchPill(value: String, onChange: (String) -> Unit, hint: String, modifier
                     }
                 )
             }
-            AnimatedVisibility(visible = value.isNotEmpty(), enter = scaleIn() + fadeIn(), exit = scaleOut() + fadeOut()) {
+            val motion = MaterialTheme.motionScheme
+            AnimatedVisibility(
+                visible = value.isNotEmpty(),
+                enter = scaleIn(motion.defaultSpatialSpec()) + fadeIn(motion.defaultEffectsSpec()),
+                exit = scaleOut(motion.defaultSpatialSpec()) + fadeOut(motion.defaultEffectsSpec())
+            ) {
                 IconButton(onClick = {
                     haptics.tick()
                     onChange("")

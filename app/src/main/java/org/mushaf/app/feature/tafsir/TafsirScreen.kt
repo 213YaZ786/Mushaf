@@ -59,6 +59,7 @@ import org.mushaf.app.ui.component.FloatingFrame
 import org.mushaf.app.ui.component.FloatingPane
 import org.mushaf.app.ui.component.FloatingTop
 import org.mushaf.app.ui.component.LoadingMark
+import org.mushaf.app.ui.component.PageGutter
 import org.mushaf.app.ui.component.ZoneSurface
 import org.mushaf.app.ui.component.rememberHaptics
 import org.mushaf.app.ui.icon.AppIcons
@@ -111,7 +112,7 @@ fun TafsirScreen(key: AyahKey, onBack: () -> Unit) {
             Modifier
                 .fillMaxSize()
                 .verticalScroll(pageScroll)
-                .padding(horizontal = LocalReadableInset.current + 12.dp)
+                .padding(horizontal = LocalReadableInset.current + PageGutter)
         ) {
             Spacer(Modifier.height(padding.calculateTopPadding() + 8.dp))
             ZoneSurface(shape = RoundedCornerShape(24.dp), modifier = Modifier.fillMaxWidth()) {
@@ -130,8 +131,9 @@ fun TafsirScreen(key: AyahKey, onBack: () -> Unit) {
                 title = stringResource(R.string.tafsir),
                 options = Tafsir.BOOKS.map { it.id to it.name },
                 selected = book.id,
-                onSelect = { id -> store.update { it.copy(tafsir = id) } },
-                onDismiss = { choosing = false }
+                onPick = { id -> store.update { it.copy(tafsir = id) } },
+                onDismiss = { choosing = false },
+                cancel = stringResource(R.string.cancel)
             )
             when (val l = loaded) {
                 Loaded.Waiting -> Box(Modifier.fillMaxWidth().padding(32.dp), contentAlignment = Alignment.Center) { LoadingMark(size = 48.dp) }

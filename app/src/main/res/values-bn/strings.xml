@@ -67,7 +67,6 @@
     <string name="ayah_only">শুধু %1$s</string>
     <string name="close">বন্ধ করুন</string>
     <string name="skip">এড়িয়ে যান</string>
-    <string name="welcome_title">মুসহাফে স্বাগতম</string>
     <string name="welcome_intro">মদিনায় যেভাবে ছাপা হয়েছে সেভাবে কুরআন, এর অর্থ, তিলাওয়াত ও মুখস্থ করার সহায়তাসহ। কোনো অ্যাকাউন্ট নেই, ট্র্যাকিং নেই, বিজ্ঞাপন নেই।</string>
     <string name="welcome_tap">নিয়ন্ত্রণ দেখাতে বা লুকাতে পৃষ্ঠায় ট্যাপ করুন।</string>
     <string name="welcome_hold">কোনো শব্দ চেপে ধরুন: তার অর্থ, আয়াতের অনুবাদ, তাফসির ও তিলাওয়াত।</string>

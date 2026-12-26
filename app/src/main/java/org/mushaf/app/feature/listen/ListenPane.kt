@@ -23,7 +23,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.dp
 import org.koin.compose.koinInject
 import org.mushaf.app.R
@@ -89,21 +91,27 @@ fun ListenPane(modifier: Modifier = Modifier) {
                     Modifier
                         .weight(1f)
                         .clip(RoundedCornerShape(16.dp))
-                        .clickable { haptics.tick(); choosing = true }
-                        .padding(horizontal = 6.dp, vertical = 2.dp)
+                        .clickable(role = Role.Button) { haptics.tick(); choosing = true }
+                        .heightIn(min = 48.dp)
+                        .padding(horizontal = 6.dp, vertical = 2.dp),
+                    verticalArrangement = Arrangement.Center
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Icon(AppIcons.Headphones, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(18.dp))
                         Spacer(Modifier.size(6.dp))
-                        Text(
-                            Recitations.reciter(store.reciter(settings.riwayah)).label(),
-                            style = MaterialTheme.typography.titleMedium,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
-                        )
+                        // The name, then the style on its own line, both whole.
+                        Column {
+                            Recitations.reciter(store.reciter(settings.riwayah)).label("\n").lines().forEachIndexed { i, line ->
+                                Text(line, style = if (i == 0) MaterialTheme.typography.titleMedium else MaterialTheme.typography.bodyMedium)
+                            }
+                        }
                     }
-                    Text(
-                        when {
+                    val quiet = Modifier.alpha(0f).clearAndSetSemantics {}
+                    // What comes after each ayah keeps its room between two, so the pane stays still.
+                    Box {
+                        if (settings.speakMeaning) Text(stringResource(R.string.meaning_now), style = MaterialTheme.typography.bodyMedium, modifier = quiet)
+                        if (settings.yourTurn) Text(stringResource(R.string.your_turn_now), style = MaterialTheme.typography.bodyMedium, modifier = quiet)
+                        val status = when {
                             state.meaning -> stringResource(R.string.meaning_now)
                             state.yourTurn -> stringResource(R.string.your_turn_now)
                             state.failed && state.notKept -> stringResource(R.string.playback_not_kept)
@@ -118,12 +126,9 @@ fun ListenPane(modifier: Modifier = Modifier) {
                                 }
                             ).joinToString(", ") // as AOSP Dialer's CallLogEntryText.java joinSecondaryTextComponents (https://android.googlesource.com/platform/packages/apps/Dialer/+/refs/heads/main/java/com/android/dialer/calllogutils/CallLogEntryText.java)
                             else -> stringResource(R.string.starting)
-                        },
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = if (state.failed) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
-                        maxLines = if (state.failed) 3 else 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
+                        }
+                        Text(status, style = MaterialTheme.typography.bodyMedium, color = if (state.failed) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
                 }
                 FloatingAction(AppIcons.Close, stringResource(R.string.stop), { haptics.tick(); listen.stop() })
             }
@@ -141,7 +146,7 @@ fun ListenPane(modifier: Modifier = Modifier) {
                 TextControl(if (settings.repeat == 1) stringResource(R.string.once) else if (settings.repeat == 0) "∞" else "${settings.repeat}×", {
                     haptics.tick()
                     listen.setRepeat(REPEATS[(REPEATS.indexOf(settings.repeat) + 1) % REPEATS.size])
-                })
+                }, others = listOf(stringResource(R.string.once)))
                 // The meaning read aloud after each ayah, by the phone's own voice.
                 TextControl(stringResource(R.string.meaning), {
                     haptics.toggle(!settings.speakMeaning)
@@ -176,7 +181,8 @@ fun ListenPane(modifier: Modifier = Modifier) {
                             }
                         )
                     },
-                    accent = sleep != null
+                    accent = sleep != null,
+                    others = listOf(stringResource(R.string.sleep), stringResource(R.string.surah), stringResource(R.string.n_min, 60))
                 )
             }
         }
@@ -186,8 +192,9 @@ fun ListenPane(modifier: Modifier = Modifier) {
             title = stringResource(R.string.reciter),
             options = Recitations.of(settings.riwayah).map { it.id to it.label() },
             selected = store.reciter(settings.riwayah),
-            onSelect = { listen.setReciter(it) },
-            onDismiss = { choosing = false }
+            onPick = { listen.setReciter(it) },
+            onDismiss = { choosing = false },
+            cancel = stringResource(R.string.cancel)
         )
     }
 }
@@ -212,8 +219,8 @@ androidx.compose.animation.core.infiniteRepeatable(androidx.compose.animation.co
             label = "bar$i"
         )
     }
-    FloatingPane(shape = RoundedCornerShape(50), onClick = onOpen, modifier = Modifier.heightIn(min = 40.dp)) {
-        Row(Modifier.padding(horizontal = 16.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+    FloatingPane(shape = RoundedCornerShape(50), onClick = onOpen) {
+        Row(Modifier.heightIn(min = 48.dp).padding(horizontal = 16.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             val primary = MaterialTheme.colorScheme.primary
             androidx.compose.foundation.Canvas(Modifier.size(16.dp)) {
                 val w = size.width / 5f
@@ -226,8 +233,7 @@ androidx.compose.animation.core.infiniteRepeatable(androidx.compose.animation.co
             Text(
                 state.key?.let { "${surah ?: ""} $it" }.orEmpty(),
                 style = MaterialTheme.typography.labelLarge,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
+                modifier = Modifier.weight(1f, fill = false)
             )
             Spacer(Modifier.size(6.dp))
             Icon(AppIcons.ExpandLess, contentDescription = stringResource(R.string.show), tint = primary, modifier = Modifier.size(18.dp))

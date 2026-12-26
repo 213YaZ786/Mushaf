@@ -4,7 +4,9 @@ import org.mushaf.app.R
 import androidx.compose.ui.res.stringResource
 import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme
-import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.MaterialExpressiveTheme
+import androidx.compose.material3.MotionScheme
 import androidx.compose.material3.Typography
 import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
@@ -14,8 +16,10 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.isSpecified
+import androidx.compose.ui.unit.sp
 
 /** Material 3 with the wallpaper's colours, the same way as the other apps. */
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun MushafTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
@@ -46,7 +50,9 @@ fun MushafTheme(
 
     val typography = remember(textScale) { MushafTypography.scaled(textScale) }
 
-    MaterialTheme(colorScheme = colors, typography = typography, content = content)
+    // Material 3 Expressive's springs, as the sister apps.
+    // https://raw.githubusercontent.com/androidx/androidx/androidx-main/compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/MotionScheme.kt#expressive
+    MaterialExpressiveTheme(colorScheme = colors, motionScheme = MotionScheme.expressive(), typography = typography, content = content)
 }
 
 /** Text size steps offered in Settings. Applied on top of Android's own font size. */
@@ -68,8 +74,9 @@ fun textScaleLabel(scale: Float): String = when (scale) {
  */
 fun Typography.scaled(factor: Float): Typography {
     if (factor == 1f) return this
+    // Small never goes under 14 sp, the least a text is read at.
     fun TextStyle.s() = copy(
-        fontSize = if (fontSize.isSpecified) fontSize * factor else fontSize,
+        fontSize = if (fontSize.isSpecified) (fontSize.value * factor).coerceAtLeast(14f).sp else fontSize,
         lineHeight = if (lineHeight.isSpecified) lineHeight * factor else lineHeight
     )
     return copy(

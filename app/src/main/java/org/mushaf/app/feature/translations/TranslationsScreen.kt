@@ -17,7 +17,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -31,6 +30,10 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
 import org.koin.compose.koinInject
@@ -45,7 +48,9 @@ import org.mushaf.app.navigation.LocalReadableInset
 import org.mushaf.app.ui.component.FloatingAction
 import org.mushaf.app.ui.component.FloatingFrame
 import org.mushaf.app.ui.component.FloatingTop
+import org.mushaf.app.ui.component.GlassSwitch
 import org.mushaf.app.ui.component.LoadingMark
+import org.mushaf.app.ui.component.PageGutter
 import org.mushaf.app.ui.component.SearchPill
 import org.mushaf.app.ui.component.ZoneSurface
 import org.mushaf.app.ui.component.rememberHaptics
@@ -107,7 +112,7 @@ fun TranslationsScreen(onBack: () -> Unit) {
             .sortedWith(compareBy({ Languages.local(it.language) }, { it.name }))
         LazyColumn(
             state = listState,
-            contentPadding = PaddingValues(top = padding.calculateTopPadding() + 8.dp, start = inset + 12.dp, end = inset + 12.dp, bottom = 24.dp),
+            contentPadding = PaddingValues(top = padding.calculateTopPadding() + 8.dp, start = inset + PageGutter, end = inset + PageGutter, bottom = 24.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
             modifier = Modifier.fillMaxSize()
         ) {
@@ -137,7 +142,10 @@ private fun Heading(text: String) {
 @Composable
 private fun TranslationRow(t: TranslationInfo, on: Boolean, busy: Boolean, failed: Boolean, onChange: (Boolean) -> Unit) {
     val haptics = rememberHaptics()
-    ZoneSurface(shape = RoundedCornerShape(22.dp), accent = on, onClick = { if (!busy) { haptics.toggle(!on); onChange(!on) } }, modifier = Modifier.fillMaxWidth()) {
+    // The row is the control and its switch only its picture: one thing to focus, told on or off.
+    // https://raw.githubusercontent.com/androidx/androidx/androidx-main/compose/foundation/foundation/src/commonMain/kotlin/androidx/compose/foundation/selection/Toggleable.kt#toggleable
+    val toggle = Modifier.toggleable(value = on, enabled = !busy, role = Role.Switch) { haptics.toggle(it); onChange(it) }
+    ZoneSurface(shape = RoundedCornerShape(22.dp), accent = on, modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp)).then(toggle)) {
         Row(Modifier.padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 Text(t.name, style = MaterialTheme.typography.titleMedium)
@@ -148,9 +156,10 @@ private fun TranslationRow(t: TranslationInfo, on: Boolean, busy: Boolean, faile
                     color = if (failed) MaterialTheme.colorScheme.error else if (on) LocalContentColor.current else MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
-            when {
-                busy -> LoadingMark(size = 28.dp)
-                else -> Switch(checked = on, onCheckedChange = { onChange(it) })
+            // The mark of a download stands in the switch's own room.
+            Box(contentAlignment = Alignment.Center) {
+                GlassSwitch(checked = on, onCheckedChange = null, modifier = Modifier.alpha(if (busy) 0f else 1f))
+                if (busy) LoadingMark(size = 28.dp)
             }
         }
     }

@@ -12,6 +12,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.TextFieldValue
 import org.mushaf.app.R
@@ -28,7 +30,7 @@ fun NameDialog(title: String, initial: String, onDone: (String) -> Unit, onCance
         title = { Text(if (removing) stringResource(R.string.remove_q, initial) else title) },
         text = {
             if (removing) Text(removeNote)
-            else OutlinedTextField(value = name, onValueChange = { name = if (it.text.length <= 30) it else it.copy(text = it.text.take(30)) }, singleLine = true, modifier = Modifier.fillMaxWidth())
+            else OutlinedTextField(value = name, onValueChange = { name = if (it.text.length <= 30) it else it.copy(text = it.text.take(30)) }, singleLine = true, modifier = Modifier.fillMaxWidth().semantics { contentDescription = title })
         },
         confirmButton = {
             if (removing) TextButton(onClick = { onRemove?.invoke() }) { Text(stringResource(R.string.remove)) }

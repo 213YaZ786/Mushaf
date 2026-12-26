@@ -42,6 +42,16 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.boundsInWindow
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.navigationBarsPadding
+import org.mushaf.app.ui.component.HoldAction
+import org.mushaf.app.ui.component.HoldMenu
+import org.mushaf.app.ui.component.PageGutter
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
@@ -138,10 +148,12 @@ fun IndexScreen(onBack: () -> Unit) {
         val names = saved.collections
         ChoiceDialog(
             title = stringResource(R.string.put_in_collection),
-            options = listOf<Pair<String?, String>>(null to stringResource(R.string.no_collection)) + names.map { it to it } + (NEW_COLLECTION to stringResource(R.string.new_collection)),
-            selected = saved.bookmarks.firstOrNull { it.key == key }?.collection,
-            onSelect = { c -> if (c == NEW_COLLECTION) filingNew = key else marks.file(key, c); filing = null },
-            onDismiss = { filing = null }
+            // No collection is the empty name, so it is marked as the others are.
+            options = listOf("" to stringResource(R.string.no_collection)) + names.map { it to it } + (NEW_COLLECTION to stringResource(R.string.new_collection)),
+            selected = saved.bookmarks.firstOrNull { it.key == key }?.collection.orEmpty(),
+            onPick = { c -> if (c == NEW_COLLECTION) filingNew = key else marks.file(key, c.ifEmpty { null }); filing = null },
+            onDismiss = { filing = null },
+            cancel = stringResource(R.string.cancel)
         )
     }
     filingNew?.let { key ->
@@ -223,6 +235,18 @@ fun IndexScreen(onBack: () -> Unit) {
     val searchList = rememberLazyListState()
     FloatingFrame(
         bottom = 0.dp,
+        // What the microphone does, over the foot of the list, which stays in place.
+        overlay = {
+            val status = when {
+                finding != null -> finding
+                hearing.listening -> stringResource(R.string.listening_find)
+                hearing.failed -> stringResource(R.string.mic_failed)
+                else -> null
+            }
+            if (status != null) FloatingPane(RoundedCornerShape(24.dp), Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(PageGutter)) {
+                Text(status, style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center, modifier = Modifier.padding(horizontal = 18.dp, vertical = 14.dp))
+            }
+        },
         scroll = if ((heard != null && query.isBlank()) || found != null) searchList else partList,
         top = {
             FloatingTop(stringResource(R.string.index), leading = { FloatingAction(AppIcons.ArrowBack, stringResource(R.string.back), onBack) })
@@ -245,25 +269,13 @@ fun IndexScreen(onBack: () -> Unit) {
                     tint = if (hearing.listening) MaterialTheme.colorScheme.error else Color.Unspecified
                 )
             }
-            val status = when {
-                finding != null -> finding
-                hearing.listening -> stringResource(R.string.listening_find)
-                hearing.failed -> stringResource(R.string.mic_failed)
-                else -> null
-            }
-            if (status != null) Text(
-                status,
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.primary,
-                textAlign = TextAlign.Center,
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp).padding(bottom = 8.dp)
-            )
             VoiceNotice(gate, Modifier.padding(horizontal = 16.dp).padding(bottom = 8.dp))
         }
     ) { padding ->
         val m = meta ?: return@FloatingFrame
         if (part == Part.HIZB && m.quarters.isEmpty()) part = Part.JUZ
         val inset = LocalReadableInset.current
+        val motion = MaterialTheme.motionScheme
         val list = partList
         // Opens on the place being read.
         LaunchedEffect(part) {
@@ -288,7 +300,7 @@ fun IndexScreen(onBack: () -> Unit) {
         }
         LazyColumn(
             state = list,
-            contentPadding = PaddingValues(top = padding.calculateTopPadding() + 8.dp, start = inset + 12.dp, end = inset + 12.dp, bottom = 24.dp),
+            contentPadding = PaddingValues(top = padding.calculateTopPadding() + 8.dp, start = inset + PageGutter, end = inset + PageGutter, bottom = 24.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
             modifier = Modifier.fillMaxSize()
         ) {
@@ -319,9 +331,10 @@ fun IndexScreen(onBack: () -> Unit) {
                         EvenRows(minSlot = 96.dp) {
                             TextControl(stringResource(R.string.collection_all), { collection = null }, accent = shown == null)
                             // Held, a collection offers its name and its removal.
-                            for (c in saved.collections) Box(Modifier.onHold { haptics.firm(); editing = c }) {
-                                TextControl(c, { if (c == shown) editing = c else collection = c }, accent = c == shown)
-                            }
+                            for (c in saved.collections) TextControl(
+                                c, { if (c == shown) editing = c else collection = c }, accent = c == shown,
+                                modifier = Modifier.onHold { haptics.firm(); editing = c }
+                            )
                             TextControl(stringResource(R.string.add_collection), { adding = true })
                         }
                     }
@@ -339,7 +352,11 @@ fun IndexScreen(onBack: () -> Unit) {
                     items(keys, key = { it.toString() }) { key ->
                         val note = saved.notes.firstOrNull { it.key == key }?.text
                         val mark = saved.bookmarks.firstOrNull { it.key == key }
-                        SavedRow(key, m.surahs[key.surah - 1].title, mark != null, mark?.collection.takeIf { shown == null }, note, onFile = { filing = key }, onRemove = { if (marks.isBookmarked(key)) marks.toggleBookmark(key) }) { scope ->
+                        SavedRow(
+                            key, m.surahs[key.surah - 1].title, mark != null, mark?.collection.takeIf { shown == null }, note, onFile = { filing = key },
+                            onRemove = { if (marks.isBookmarked(key)) marks.toggleBookmark(key) },
+                            modifier = Modifier.animateItem(motion.defaultEffectsSpec(), motion.defaultSpatialSpec(), motion.defaultEffectsSpec())
+                        ) { scope ->
                             scope.launch { openAyah(key, quran.pageOf(key)) }
                         }
                     }
@@ -364,7 +381,7 @@ private fun SearchResults(
     val hafs = quranFont()
     LazyColumn(
         state = state,
-        contentPadding = PaddingValues(top = padding.calculateTopPadding() + 8.dp, start = inset + 12.dp, end = inset + 12.dp, bottom = 24.dp),
+        contentPadding = PaddingValues(top = padding.calculateTopPadding() + 8.dp, start = inset + PageGutter, end = inset + PageGutter, bottom = 24.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
         modifier = Modifier.fillMaxSize()
     ) {
@@ -411,13 +428,13 @@ private fun SavedRow(
     note: String?,
     onFile: () -> Unit,
     onRemove: () -> Unit,
+    modifier: Modifier = Modifier,
     onClick: (kotlinx.coroutines.CoroutineScope) -> Unit
 ) {
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
     val quran: Quran = koinInject()
     val haptics = rememberHaptics()
-    val menu = org.mushaf.app.ui.component.rememberPillMenu()
     val share = {
         scope.launch {
             val arabic = quran.words(key).filter { !it.end }.joinToString(" ") { it.text }
@@ -430,11 +447,9 @@ private fun SavedRow(
     }
     // A swipe takes the bookmark away (a note stays); held, collection, share, remove.
     val remove = if (bookmarked) org.mushaf.app.ui.component.SwipeAction(AppIcons.BookmarkOutline, stringResource(R.string.remove_bookmark), danger = true, removes = note == null) { haptics.done(); onRemove() } else null
-    org.mushaf.app.ui.component.SwipeRow(start = remove, end = remove, modifier = Modifier.fillMaxWidth().then(menu.tracker)) {
-    ZoneSurface(shape = RoundedCornerShape(22.dp), modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp)).combinedClickable(
-        onClick = { onClick(scope) },
-        onLongClick = menu::open
-    )) {
+    var bounds by remember { mutableStateOf(Rect.Zero) }
+    var menuOpen by remember { mutableStateOf(false) }
+    val line = @Composable {
         Row(Modifier.padding(start = 16.dp, end = 8.dp, top = 12.dp, bottom = 12.dp), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 Text("$surah $key", style = MaterialTheme.typography.titleMedium)
@@ -445,14 +460,22 @@ private fun SavedRow(
             Box(Modifier.padding(start = 4.dp).width(ControlHeight)) { IconControl(AppIcons.Folder, stringResource(R.string.put_in_collection), onFile) }
         }
     }
-    org.mushaf.app.ui.component.PillMenu(
-        menu,
-        listOfNotNull(
-            org.mushaf.app.ui.component.PillItem(AppIcons.Folder, stringResource(R.string.put_in_collection), org.mushaf.app.ui.component.PillMotion.DROP) { onFile() },
-            org.mushaf.app.ui.component.PillItem(AppIcons.Share, stringResource(R.string.share), org.mushaf.app.ui.component.PillMotion.BOUNCE) { share() },
-            if (bookmarked) org.mushaf.app.ui.component.PillItem(AppIcons.BookmarkOutline, stringResource(R.string.remove_bookmark), org.mushaf.app.ui.component.PillMotion.WIGGLE, danger = true) { haptics.done(); onRemove() } else null
-        )
+    org.mushaf.app.ui.component.SwipeRow(
+        start = remove, end = remove,
+        modifier = modifier.fillMaxWidth().onGloballyPositioned { bounds = it.boundsInWindow() }.graphicsLayer { alpha = if (menuOpen) 0f else 1f }
+    ) {
+        ZoneSurface(shape = RoundedCornerShape(22.dp), modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp)).combinedClickable(
+            onClick = { onClick(scope) },
+            onLongClick = { haptics.firm(); menuOpen = true }
+        )) { line() }
+    }
+    val actions = listOfNotNull(
+        HoldAction(AppIcons.Folder, stringResource(R.string.put_in_collection), run = onFile),
+        HoldAction(AppIcons.Share, stringResource(R.string.share), run = share),
+        if (bookmarked) HoldAction(AppIcons.BookmarkOutline, stringResource(R.string.remove_bookmark), danger = true) { haptics.done(); onRemove() } else null
     )
+    if (menuOpen) HoldMenu(bounds, actions, { menuOpen = false }) {
+        ZoneSurface(shape = RoundedCornerShape(22.dp), modifier = Modifier.width(with(LocalDensity.current) { bounds.width.toDp() })) { line() }
     }
 }
 
@@ -462,13 +485,11 @@ private fun SurahRow(s: Surah, hafs: FontFamily, here: Boolean, onClick: () -> U
         Row(Modifier.padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
             Number(s.n)
             Column(Modifier.weight(1f).padding(horizontal = 14.dp)) {
-                Text(s.title, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(s.title, style = MaterialTheme.typography.titleMedium)
                 Text(
                     listOfNotNull(s.meaningHere, pluralStringResource(R.plurals.surah_ayat, s.ayat, s.ayat), stringResource(if (s.meccan) R.string.meccan else R.string.medinan)).joinToString(", "), // as AOSP Dialer's CallLogEntryText.java joinSecondaryTextComponents (https://android.googlesource.com/platform/packages/apps/Dialer/+/refs/heads/main/java/com/android/dialer/calllogutils/CallLogEntryText.java)
                     style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
             // In Arabic the title already is the Arabic name.
@@ -518,7 +539,9 @@ private fun HizbRow(hizb: Int, m: QuranMeta, page: Int, open: (Int) -> Unit) {
                         Modifier
                             .clip(RoundedCornerShape(14.dp))
                             .clickable { open(q.page) }
-                            .padding(horizontal = 10.dp, vertical = 6.dp)
+                            .heightIn(min = 48.dp)
+                            .padding(horizontal = 10.dp, vertical = 6.dp),
+                        contentAlignment = Alignment.CenterStart
                     ) {
                         Column {
                             // On the accent wash, the zone's own ink.

@@ -6,7 +6,6 @@
     </plurals>
     <string name="close">Close</string>
     <string name="skip">Skip</string>
-    <string name="welcome_title">Welcome to Mushaf</string>
     <string name="welcome_intro">The Quran as printed in Madinah, with its meaning, its recitation and help to learn it by heart. No account, no tracking, no ads.</string>
     <string name="welcome_tap">Tap the page to show or hide the controls.</string>
     <string name="welcome_hold">Hold a word for its meaning, the ayah\'s translation, its tafsir and its recitation.</string>

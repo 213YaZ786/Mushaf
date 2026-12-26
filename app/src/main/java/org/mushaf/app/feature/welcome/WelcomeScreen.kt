@@ -63,6 +63,7 @@ import org.mushaf.app.data.quran.Translations
 import org.mushaf.app.data.settings.SettingsStore
 import org.mushaf.app.ui.component.BoldButton
 import org.mushaf.app.ui.component.LoadingMark
+import org.mushaf.app.ui.component.PageGutter
 import org.mushaf.app.ui.component.QuietButton
 import org.mushaf.app.ui.component.ZoneSurface
 import org.mushaf.app.ui.component.chosenTint
@@ -111,7 +112,8 @@ fun WelcomeScreen(onFinish: () -> Unit) {
         onFinish()
     }
 
-    Column(Modifier.fillMaxSize().systemBarsPadding().padding(horizontal = 24.dp, vertical = 16.dp)) {
+    val motion = MaterialTheme.motionScheme
+    Column(Modifier.fillMaxSize().systemBarsPadding().padding(horizontal = PageGutter, vertical = 16.dp)) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
             QuietButton(onClick = { finish() }) { Text(if (last) stringResource(R.string.close) else stringResource(R.string.skip)) }
         }
@@ -120,7 +122,7 @@ fun WelcomeScreen(onFinish: () -> Unit) {
                 Page.WELCOME -> PageContent(
                     mark = true,
                     icon = AppIcons.MenuBook,
-                    title = stringResource(R.string.welcome_title),
+                    title = stringResource(R.string.mushaf),
                     intro = stringResource(R.string.welcome_intro),
                     points = listOf(
                         stringResource(R.string.welcome_tap),
@@ -128,6 +130,8 @@ fun WelcomeScreen(onFinish: () -> Unit) {
                     )
                 ) {}
                 Page.PAGES -> PageContent(
+                    // Warsh takes the pages' options away: from the top, what is tapped stays under the finger.
+                    from = Alignment.Top,
                     icon = AppIcons.MenuBook,
                     title = stringResource(R.string.welcome_mushaf),
                     intro = stringResource(R.string.welcome_mushaf_intro),
@@ -219,11 +223,11 @@ fun WelcomeScreen(onFinish: () -> Unit) {
         Dots(pages.size, pager.currentPage)
         Row(Modifier.fillMaxWidth().padding(top = 16.dp), verticalAlignment = Alignment.CenterVertically) {
             if (pager.currentPage > 0) {
-                QuietButton(onClick = { scope.launch { pager.animateScrollToPage(pager.currentPage - 1) } }) { Text(stringResource(R.string.back)) }
+                QuietButton(onClick = { scope.launch { pager.animateScrollToPage(pager.currentPage - 1, animationSpec = motion.defaultSpatialSpec()) } }) { Text(stringResource(R.string.back)) }
             }
             Spacer(Modifier.weight(1f))
             BoldButton(filled = true, onClick = {
-                if (last) finish() else scope.launch { pager.animateScrollToPage(pager.currentPage + 1) }
+                if (last) finish() else scope.launch { pager.animateScrollToPage(pager.currentPage + 1, animationSpec = motion.defaultSpatialSpec()) }
             }) { Text(if (last) stringResource(R.string.start_reading) else stringResource(R.string.next)) }
         }
     }
@@ -282,12 +286,13 @@ private fun PageContent(
     intro: String,
     points: List<String>,
     mark: Boolean = false,
+    from: Alignment.Vertical = Alignment.CenterVertically,
     choice: @Composable () -> Unit
 ) {
     Column(
         modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(vertical = 24.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically)
+        verticalArrangement = Arrangement.spacedBy(16.dp, from)
     ) {
         if (mark) {
             LoadingMark(size = 160.dp)
@@ -328,8 +333,10 @@ private fun <T> Option(label: String, value: T, chosen: T?, onChoose: (T) -> Uni
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                if (picked) Icon(AppIcons.Check, contentDescription = stringResource(R.string.chosen), modifier = Modifier.size(20.dp))
-                Text(label, style = MaterialTheme.typography.bodyLarge, textAlign = TextAlign.Center)
+                // The check's room is kept on both sides, so the label neither moves nor wraps once picked.
+                Box(Modifier.size(20.dp)) { if (picked) Icon(AppIcons.Check, contentDescription = stringResource(R.string.chosen)) }
+                Text(label, style = MaterialTheme.typography.bodyLarge, textAlign = TextAlign.Center, modifier = Modifier.weight(1f))
+                Spacer(Modifier.size(20.dp))
             }
             if (detail != null) Text(detail, style = MaterialTheme.typography.bodySmall, textAlign = TextAlign.Center)
         }

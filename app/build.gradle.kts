@@ -19,8 +19,8 @@ android {
         applicationId = "org.mushaf.app"
         minSdk = 31
         targetSdk = 37
-        versionCode = 44
-        versionName = "0.9.29"
+        versionCode = 20261200
+        versionName = "2026.12.0"
         // The speech recogniser's engine (whisper.cpp), for the phones of today and the emulator.
         ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a", "x86_64") }
         externalNativeBuild {
@@ -97,6 +97,9 @@ android {
                 // The pictures' glass: https://raw.githubusercontent.com/takahirom/roborazzi/main/README.md#L2338-L2356
                 it.systemProperties["robolectric.pixelCopyRenderMode"] = "hardware"
                 it.maxHeapSize = "4096m"
+                // A run that only writes the findings never stands for one that fails on them.
+                // https://docs.gradle.org/current/userguide/incremental_build.html#sec:task_input_output_runtime_api
+                it.inputs.property("screenChecks", providers.environmentVariable("SCREEN_CHECKS").orElse(""))
                 it.jvmArgs(
                     "--add-opens=java.base/java.lang=ALL-UNNAMED",
                     "--add-opens=java.base/java.util=ALL-UNNAMED",

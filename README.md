@@ -88,3 +88,4 @@ against its fingerprint when it is downloaded.
 
 MIT. Icons from Google's Material Icons, Apache License 2.0. The themed icon is written in Aref Ruqaa, SIL Open Font License 1.1.
 A file of yours that cannot be read is set aside as [Amethyst](https://github.com/vitorpamplona/amethyst) does (MIT).
+The widgets fit their texts to their size with code from [AndroidX](https://github.com/androidx/androidx) and Google's [platform-samples](https://github.com/android/platform-samples) (Apache License 2.0).

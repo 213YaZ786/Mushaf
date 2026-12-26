@@ -67,7 +67,6 @@
     <string name="ayah_only">فقط %1$s</string>
     <string name="close">بستن</string>
     <string name="skip">رد شدن</string>
-    <string name="welcome_title">به مصحف خوش آمدید</string>
     <string name="welcome_intro">قرآن همان‌گونه که در مدینه چاپ شده، با معنا، تلاوت و کمک برای حفظ آن. بدون حساب کاربری، بدون ردیابی، بدون تبلیغ.</string>
     <string name="welcome_tap">برای نمایش یا پنهان کردن کنترل‌ها، صفحه را لمس کنید.</string>
     <string name="welcome_hold">روی یک واژه نگه دارید: معنای آن، ترجمهٔ آیه، تفسیر و تلاوت.</string>

@@ -7,7 +7,7 @@ import org.mushaf.app.data.audio.Reciter
 
 /** The reciter's name, with the kind of recitation when it is not the usual murattal, in the reader's language. */
 @Composable
-fun Reciter.label(): String {
+fun Reciter.label(between: String = ", "): String {
     val kind = when (style) {
         "Teaching, slow" -> stringResource(R.string.style_teaching)
         "With a child repeating" -> stringResource(R.string.style_child)
@@ -16,5 +16,5 @@ fun Reciter.label(): String {
         else -> ""
     }
     // Joined with a comma, as AOSP Dialer's CallLogEntryText.java (https://android.googlesource.com/platform/packages/apps/Dialer/+/refs/heads/main/java/com/android/dialer/calllogutils/CallLogEntryText.java).
-    return if (kind.isEmpty()) name else "$name, $kind"
+    return if (kind.isEmpty()) name else name + between + kind
 }

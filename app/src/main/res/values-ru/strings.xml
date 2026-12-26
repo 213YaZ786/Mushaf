@@ -67,7 +67,6 @@
     <string name="ayah_only">Только %1$s</string>
     <string name="close">Закрыть</string>
     <string name="skip">Пропустить</string>
-    <string name="welcome_title">Добро пожаловать в Mushaf</string>
     <string name="welcome_intro">Коран, каким он напечатан в Медине, с его смыслом, чтением и помощью в заучивании наизусть. Без аккаунта, без слежки, без рекламы.</string>
     <string name="welcome_tap">Коснитесь страницы, чтобы показать или скрыть управление.</string>
     <string name="welcome_hold">Удерживайте слово: его значение, перевод аята, тафсир и чтение.</string>

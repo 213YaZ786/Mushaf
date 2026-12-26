@@ -108,7 +108,12 @@ fun HifzPane(now: Session?, words: List<Word>, visible: Boolean, modifier: Modif
     }
 
     // As the mushaf's other panes (https://developer.android.com/develop/ui/compose/animation/composables-modifiers#animatedvisibility).
-    AnimatedVisibility(visible, enter = fadeIn() + slideInVertically { it / 2 }, exit = fadeOut() + slideOutVertically { it / 2 }) {
+    val motion = MaterialTheme.motionScheme
+    AnimatedVisibility(
+        visible,
+        enter = fadeIn(motion.defaultEffectsSpec()) + slideInVertically(motion.defaultSpatialSpec()) { it / 2 },
+        exit = fadeOut(motion.defaultEffectsSpec()) + slideOutVertically(motion.defaultSpatialSpec()) { it / 2 }
+    ) {
     FloatingPane(shape = RoundedCornerShape(28.dp), modifier = modifier.widthIn(max = 560.dp).fillMaxWidth()) {
         Column(Modifier.padding(horizontal = 12.dp, vertical = 10.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -122,26 +127,18 @@ fun HifzPane(now: Session?, words: List<Word>, visible: Boolean, modifier: Modif
                 )
                 FloatingAction(AppIcons.Close, stringResource(R.string.end), { hifz.stop() })
             }
+            // One line for what to do and what goes on: the pane keeps its height when the microphone opens.
             Text(
-                when (session.show) {
-                    WordShow.ALL -> stringResource(R.string.hide_hint)
+                when {
+                    reciting.failed -> stringResource(R.string.mic_failed)
+                    reciting.listening -> stringResource(R.string.listening_recite)
+                    session.show == WordShow.ALL -> stringResource(R.string.hide_hint)
                     else -> stringResource(R.string.recite_hint)
                 },
                 style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                color = if (reciting.failed || reciting.listening) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
             )
             VoiceNotice(gate)
-            if (reciting.listening || reciting.failed) {
-                Text(
-                    when {
-                        reciting.failed -> stringResource(R.string.mic_failed)
-                        else -> stringResource(R.string.listening_recite)
-                    },
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.padding(top = 4.dp)
-                )
-            }
             if (similar.isNotEmpty()) {
                 Text(
                     stringResource(R.string.similar_prefix) + similar.joinToString(", "), // as AOSP Dialer's CallLogEntryText.java joinSecondaryTextComponents (https://android.googlesource.com/platform/packages/apps/Dialer/+/refs/heads/main/java/com/android/dialer/calllogutils/CallLogEntryText.java)
@@ -155,9 +152,8 @@ fun HifzPane(now: Session?, words: List<Word>, visible: Boolean, modifier: Modif
                 for ((show, label) in listOf(WordShow.ALL to stringResource(R.string.shown), WordShow.FIRST_LETTER to stringResource(R.string.hints), WordShow.HIDDEN to stringResource(R.string.hidden))) {
                     TextControl(label, { hifz.setShow(show) }, accent = session.show == show)
                 }
-                if (session.show != WordShow.ALL) {
-                    IconControl(AppIcons.Visibility, stringResource(R.string.show_next_word), { hifz.revealNext(words) })
-                }
+                // Always in its place, so the rows stay as they are; at rest while every word shows.
+                IconControl(AppIcons.Visibility, stringResource(R.string.show_next_word), { hifz.revealNext(words) }, enabled = session.show != WordShow.ALL)
                 IconControl(AppIcons.Mic, if (reciting.listening) stringResource(R.string.stop_listening) else stringResource(R.string.recite), {
                     if (reciting.listening) recite.stop() else gate.request { startReciting() }
                 }, tint = if (reciting.listening) MaterialTheme.colorScheme.error else androidx.compose.ui.graphics.Color.Unspecified)

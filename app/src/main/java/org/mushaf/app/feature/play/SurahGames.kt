@@ -8,7 +8,6 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.spring
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -66,9 +65,7 @@ import org.mushaf.app.feature.recite.VoiceNotice
 import org.mushaf.app.feature.recite.rememberVoiceGate
 import org.mushaf.app.data.audio.WordAudio
 import org.mushaf.app.core.play.Meaning
-import androidx.compose.animation.core.tween
 import org.mushaf.app.ui.component.reducedMotion
-import org.mushaf.app.ui.component.Glide
 import kotlin.math.sin
 import kotlin.math.cos
 import kotlin.math.PI
@@ -229,6 +226,9 @@ fun SurahGames(surah: Int, onBack: () -> Unit) {
 @Composable
 private fun hafs() = quranFont()
 
+/** The push that shakes a wrong tile, the scheme's fast spring bringing it back: it leans by 1 at most. */
+private const val SHAKE_PUSH = 57f
+
 /** Right to left, as the ayah is written. */
 @Composable
 private fun Rtl(content: @Composable () -> Unit) =
@@ -238,6 +238,7 @@ private fun Rtl(content: @Composable () -> Unit) =
 private fun Done(text: String, onAgain: () -> Unit) {
     val haptics = rememberHaptics()
     val reduce = reducedMotion()
+    val motion = MaterialTheme.motionScheme
     // Three stars of eight points open one after the other, each with a burst.
     val pops = remember { List(3) { Animatable(0f) } }
     val bursts = remember { List(3) { Animatable(0f) } }
@@ -246,8 +247,8 @@ private fun Done(text: String, onAgain: () -> Unit) {
         if (reduce) { pops.forEach { it.snapTo(1f) }; bursts.forEach { it.snapTo(1f) }; return@LaunchedEffect }
         coroutineScope {
             for (i in 0 until 3) {
-                launch { pops[i].animateTo(1f, spring(dampingRatio = 0.45f, stiffness = 380f)) }
-                launch { bursts[i].animateTo(1f, tween(650, easing = Glide)) }
+                launch { pops[i].animateTo(1f, motion.defaultSpatialSpec()) }
+                launch { bursts[i].animateTo(1f, motion.slowSpatialSpec()) }
                 delay(330)
             }
         }
@@ -312,7 +313,11 @@ private fun ListenGame(surah: Int, ayat: List<Ayah>, onWon: () -> Unit) {
     }
     for (a in ayat) {
         val lit = state.key == a.key
-        val color by animateColorAsState(if (lit) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface, label = "lit")
+        val color by animateColorAsState(
+            if (lit) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
+            MaterialTheme.motionScheme.defaultEffectsSpec(),
+            label = "lit"
+        )
         ZoneSurface(shape = RoundedCornerShape(20.dp), accent = lit, modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp)) {
             Text(
                 a.words.joinToString(" ") { it.text } + " " + Arabic.digits(a.key.ayah),
@@ -367,6 +372,7 @@ private fun YourTurnGame(ayat: List<Ayah>, reciter: Int, onWon: () -> Unit) {
                 heard -> MaterialTheme.colorScheme.primary
                 else -> MaterialTheme.colorScheme.onSurface
             },
+            MaterialTheme.motionScheme.defaultEffectsSpec(),
             label = "turn"
         )
         ZoneSurface(shape = RoundedCornerShape(20.dp), accent = heard || mine, modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp)) {
@@ -401,6 +407,7 @@ private fun BuildGame(ayat: List<Ayah>, onWon: () -> Unit) {
     val placed = remember(a.key, round) { mutableStateListOf<Int>() }
     var wrong by remember(a.key, round) { mutableStateOf(-1) }
     val reduce = reducedMotion()
+    val motion = MaterialTheme.motionScheme
     // Where each tile was when tapped, for the word to fly from there to its place.
     val tileAt = remember(a.key, round) { HashMap<Int, Offset>() }
     val flyFrom = remember(a.key, round) { HashMap<Int, Offset>() }
@@ -424,7 +431,7 @@ private fun BuildGame(ayat: List<Ayah>, onWon: () -> Unit) {
                                 scope.launch {
                                     if (start != null) fly.snapTo(start)
                                     ready = true
-                                    fly.animateTo(Offset.Zero, spring(dampingRatio = 0.55f, stiffness = 420f))
+                                    fly.animateTo(Offset.Zero, motion.defaultSpatialSpec())
                                 }
                             }
                             .graphicsLayer {
@@ -447,7 +454,7 @@ private fun BuildGame(ayat: List<Ayah>, onWon: () -> Unit) {
             puzzle.shuffled.forEachIndexed { slot, tile ->
                 if (tile.position !in placed) {
                     val shake = remember(slot, wrong) { Animatable(0f) }
-                    LaunchedEffect(wrong) { if (wrong == slot) { shake.animateTo(1f, spring(dampingRatio = 0.2f, stiffness = 2000f)); shake.snapTo(0f) } }
+                    LaunchedEffect(wrong) { if (wrong == slot) shake.animateTo(0f, motion.fastSpatialSpec(), SHAKE_PUSH) }
                     FloatingPane(
                         shape = RoundedCornerShape(18.dp),
                         onClick = {
@@ -486,6 +493,7 @@ private fun MatchGame(ayat: List<Ayah>) {
     val haptics = rememberHaptics()
     val font = hafs()
     val wordAudio: WordAudio = koinInject()
+    val motion = MaterialTheme.motionScheme
     var game by remember { mutableIntStateOf(0) }
     val rounds = remember(ayat, game) {
         val pool = ayat.flatMap { a -> a.words.map { w -> w to Meaning(w.text, w.meaning) } }
@@ -533,7 +541,7 @@ private fun MatchGame(ayat: List<Ayah>) {
         for (m in meanings) {
             val done = m in found
             val shake = remember(m) { Animatable(0f) }
-            LaunchedEffect(wrong) { if (wrong == m) { shake.animateTo(1f, spring(dampingRatio = 0.2f, stiffness = 2000f)); shake.snapTo(0f); wrong = null } }
+            LaunchedEffect(wrong) { if (wrong == m) { shake.animateTo(0f, motion.fastSpatialSpec(), SHAKE_PUSH); wrong = null } }
             FloatingPane(
                 shape = RoundedCornerShape(18.dp),
                 accent = done,

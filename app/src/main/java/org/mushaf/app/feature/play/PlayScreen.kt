@@ -56,6 +56,7 @@ import org.mushaf.app.navigation.LocalReadableInset
 import org.mushaf.app.ui.component.FloatingAction
 import org.mushaf.app.ui.component.FloatingFrame
 import org.mushaf.app.ui.component.FloatingTop
+import org.mushaf.app.ui.component.PageGutter
 import org.mushaf.app.ui.component.Section
 import org.mushaf.app.ui.component.ZoneSurface
 import org.mushaf.app.ui.component.rememberHaptics
@@ -100,7 +101,7 @@ fun PlayScreen(onBack: () -> Unit, onOpenSurah: (Int) -> Unit) {
             val children by stars.children.collectAsState()
             var editing by remember { mutableStateOf<Child?>(null) }
             var adding by remember { mutableStateOf(false) }
-            EvenRows(Modifier.padding(horizontal = 12.dp).padding(bottom = 4.dp), minSlot = 96.dp) {
+            EvenRows(Modifier.padding(horizontal = PageGutter).padding(bottom = 4.dp), minSlot = 96.dp) {
                 for (c in children.list.filter { it.name.isNotEmpty() }) {
                     val active = c.id == children.active
                     TextControl(c.name, { if (active) editing = c else stars.select(c.id) }, accent = active)
@@ -132,7 +133,7 @@ fun PlayScreen(onBack: () -> Unit, onOpenSurah: (Int) -> Unit) {
                         ) {
                             Column(Modifier.fillMaxWidth().padding(vertical = 10.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                                 Text("%03d".format(Locale.ROOT, n), style = TextStyle(fontFamily = names, fontSize = 30.sp, textAlign = TextAlign.Center), maxLines = 1)
-                                Text(s?.name.orEmpty(), style = MaterialTheme.typography.labelSmall, maxLines = 1)
+                                Text(s?.name.orEmpty(), style = MaterialTheme.typography.labelSmall, textAlign = TextAlign.Center)
                                 Row(Modifier.padding(top = 4.dp)) {
                                     for (star in Star.entries) {
                                         Icon(

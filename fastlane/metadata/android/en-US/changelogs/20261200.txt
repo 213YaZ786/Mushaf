@@ -1,0 +1,15 @@
+New
+Themed icon: the word Quran in calligraphy.
+Hold a saved ayah for its menu.
+Every size of widget shows its texts whole.
+
+Fixes
+The tafsir of a group of ayat shows for each of them.
+A recitation stops when asked, and Play works again after an error.
+Four long Warsh ayat are copied and shared whole.
+Long lists scroll to their end: languages, reciters.
+Pure black is black under the page.
+Panes no longer jump under the finger.
+
+Security
+The cloud copy is made only when encrypted.

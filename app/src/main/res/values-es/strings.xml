@@ -67,7 +67,6 @@
     <string name="language_system">Igual que el teléfono</string>
     <string name="close">Cerrar</string>
     <string name="skip">Omitir</string>
-    <string name="welcome_title">Bienvenido a Mushaf</string>
     <string name="welcome_intro">El Corán tal como se imprime en Medina, con su significado, su recitación y ayuda para aprenderlo de memoria. Sin cuenta, sin rastreo, sin anuncios.</string>
     <string name="welcome_tap">Toca la página para mostrar u ocultar los controles.</string>
     <string name="welcome_hold">Mantén pulsada una palabra para ver su significado, la traducción de la aleya, su tafsir y su recitación.</string>

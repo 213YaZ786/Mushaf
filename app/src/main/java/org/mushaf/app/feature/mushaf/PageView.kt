@@ -12,12 +12,7 @@ import androidx.compose.foundation.Canvas
 import java.util.Locale
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.CubicBezierEasing
-import androidx.compose.animation.core.FastOutSlowInEasing
-import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.VectorConverter
-import androidx.compose.animation.core.snap
-import androidx.compose.animation.core.tween
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.draw.clip
@@ -38,8 +33,8 @@ import androidx.compose.ui.layout.onPlaced
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
 import kotlin.math.abs
-import org.mushaf.app.ui.component.Glide
 import org.mushaf.app.ui.component.reducedMotion
+import org.mushaf.app.ui.component.rememberVisibleCount
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.size
 import androidx.compose.ui.geometry.Offset
@@ -101,9 +96,12 @@ enum class Entrance { RISE, INK }
 /** A word by its place on the page. */
 private data class WordAt(val key: AyahKey, val position: Int)
 
-/** Between two lines coming in, and how long each takes. */
+/** Between two lines coming in, and how long each takes, in parts of the whole entrance. */
 private const val LINE_STAGGER = 110
 private const val LINE_IN = 420
+
+/** The speed, in dp a second, that takes a word 4 dp aside on the scheme's fast spring. */
+private const val SLIP_PUSH = 227f
 
 /**
  * A page of the mushaf as printed: its lines spread over the height it is
@@ -161,6 +159,9 @@ fun PageView(
     val ground = if (cream) (if (dark) CREAM_DARK else CREAM).first else if (dark) look?.ground ?: scheme.background else pageDayGround(scheme, look)
     val lit = readableOver(washedGround(ground, mark), scheme.onPrimaryContainer, color, LABEL_CONTRAST)
     val reduce = reducedMotion()
+    val motion = MaterialTheme.motionScheme
+    // The words of the ayah held, which light up in turn.
+    val heldWords = remember(held, page) { page.lines.sumOf { line -> (line as? PageLine.Words)?.words?.count { it.key == held?.key } ?: 0 } }
 
     // What plays once the page is in front of the reader.
     val gleam = remember(page.number, opening) { Animatable(if (opening) 0f else 1f) }
@@ -173,10 +174,10 @@ fun PageView(
         if (reduce) {
             gleam.snapTo(1f); ink.snapTo(1f); enter.snapTo(1f)
         } else coroutineScope {
-            if (entrance != null) launch { enter.animateTo(1f, tween(enterTotal, easing = LinearEasing)) }
+            if (entrance != null) launch { enter.animateTo(1f, motion.slowSpatialSpec()) }
             if (opening) {
-                gleam.animateTo(1f, tween(900, easing = FastOutSlowInEasing))
-                ink.animateTo(1f, tween(1100, easing = CubicBezierEasing(0.45f, 0.05f, 0.4f, 1f)))
+                gleam.animateTo(1f, motion.slowSpatialSpec())
+                ink.animateTo(1f, motion.slowSpatialSpec())
             }
         }
         onShown()
@@ -190,11 +191,11 @@ fun PageView(
     val column = remember { arrayOfNulls<LayoutCoordinates>(1) }
     val heardAt = if (heard != null && heardWord != null) WordAt(heard, heardWord) else null
     val capsule = remember(page.number) { Animatable(Rect.Zero, Rect.VectorConverter) }
-    val capsuleAlpha by animateFloatAsState(if (heardAt != null) 1f else 0f, tween(300), label = "voice")
+    val capsuleAlpha by animateFloatAsState(if (heardAt != null) 1f else 0f, motion.defaultEffectsSpec(), label = "voice")
     LaunchedEffect(heardAt) {
         val target = heardAt?.let { bounds[it] } ?: return@LaunchedEffect
         if (capsule.value == Rect.Zero || reduce) capsule.snapTo(target)
-        else capsule.animateTo(target, tween(320, easing = Glide))
+        else capsule.animateTo(target, motion.defaultSpatialSpec())
     }
     val capsuleColor = scheme.primaryContainer
 
@@ -286,7 +287,7 @@ fun PageView(
                         contentAlignment = Alignment.Center
                     ) {
                         when (line) {
-                            is PageLine.Title -> SurahTitle(line.surah, surahNames, lineHeight, cream) { gleam.value }
+                            is PageLine.Title -> SurahTitle(line.surah, surahNames, lineHeight, cream, light = if (dark) ground else Color.White) { gleam.value }
                             is PageLine.Basmala -> Box(Modifier.drawWithContent {
                                 // Written from right to left, as the hand writes it.
                                 val shownPart = ink.value
@@ -304,6 +305,7 @@ fun PageView(
                                 heard = heard,
                                 heardWord = heardWord,
                                 held = held,
+                                heldWords = heldWords,
                                 show = show,
                                 slipped = slipped,
                                 reduce = reduce,
@@ -338,6 +340,7 @@ private fun WordsLine(
     heard: AyahKey?,
     heardWord: Int?,
     held: Word?,
+    heldWords: Int,
     show: (Word) -> WordShow,
     slipped: (Word) -> Boolean,
     reduce: Boolean,
@@ -348,6 +351,9 @@ private fun WordsLine(
 ) {
     val scheme = MaterialTheme.colorScheme
     val density = LocalDensity.current
+    val motion = MaterialTheme.motionScheme
+    // How far from the word held its ayah is lit, one word after the other.
+    val reach = rememberVisibleCount(heldWords > 0, heldWords)
     val frostFill = scheme.surfaceVariant.copy(alpha = 0.62f)
     val frostRim = scheme.outlineVariant.copy(alpha = 0.7f)
     Layout(
@@ -362,22 +368,21 @@ private fun WordsLine(
                 // Held: the ayah lights up from the word pressed, one word after the other.
                 val inHeld = held != null && held.key == w.key
                 val hold by animateFloatAsState(
-                    if (inHeld) 1f else 0f,
-                    tween(260, delayMillis = if (inHeld && !reduce) abs(w.position - held!!.position) * 45 else 0),
+                    if (inHeld && abs(w.position - held!!.position) < reach) 1f else 0f,
+                    motion.defaultEffectsSpec(),
                     label = "hold"
                 )
                 // Memorising: a hidden word lies under frosted glass, which melts when it is said.
                 val slip = !w.end && slipped(w)
                 val frost by animateFloatAsState(
                     if (hidden == WordShow.HIDDEN) 1f else 0f,
-                    if (reduce) snap() else tween(550, delayMillis = if (slip && hidden != WordShow.HIDDEN) 300 else 0),
+                    motion.slowEffectsSpec(),
                     label = "frost"
                 )
                 val shake = remember(w.key, w.position) { Animatable(0f) }
                 LaunchedEffect(slip) {
-                    if (slip && !reduce) {
-                        for (x in listOf(-4f, 4f, -2f, 0f)) shake.animateTo(x, tween(80))
-                    }
+                    // Pushed 4 dp aside, the scheme's spring brings it back past its place and to it.
+                    if (slip && !reduce) shake.animateTo(0f, motion.fastSpatialSpec(), initialVelocity = -SLIP_PUSH)
                 }
                 val base = when {
                     slip -> scheme.error
@@ -504,7 +509,7 @@ private fun firstLetterLength(word: String): Int {
  * names font of Quran.com, one ligature per surah) on a pane of glass.
  */
 @Composable
-private fun SurahTitle(surah: Int, names: FontFamily, height: Dp, cream: Boolean, gleam: () -> Float) {
+private fun SurahTitle(surah: Int, names: FontFamily, height: Dp, cream: Boolean, light: Color, gleam: () -> Float) {
     // On cream paper the title is a warm band of the ink itself, as printed.
     val ink = LocalContentColor.current
     val measurer = rememberTextMeasurer(cacheSize = 4)
@@ -530,7 +535,7 @@ private fun SurahTitle(surah: Int, names: FontFamily, height: Dp, cream: Boolean
                         val x = -band + (this.size.width + band * 2) * g
                         drawRect(
                             Brush.horizontalGradient(
-                                0f to Color.Transparent, 0.5f to Color.White.copy(alpha = 0.6f), 1f to Color.Transparent,
+                                0f to Color.Transparent, 0.5f to light.copy(alpha = 0.6f), 1f to Color.Transparent,
                                 startX = x - band / 2, endX = x + band / 2
                             )
                         )

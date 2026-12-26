@@ -54,10 +54,11 @@ fun ComponentActivity.MushafSurface(content: @Composable () -> Unit) {
         // Under glass the ground takes the phone's Material You colour, not only
         // its halos: a soft wash of its main tone under every window. Without
         // glass the zones carry that colour, so the ground stays plain to set
-        // them apart.
+        // them apart. Pure black keeps its black.
         val scheme = MaterialTheme.colorScheme
-        val ground = remember(scheme, dark) {
-            scheme.primaryContainer.copy(alpha = if (dark) 0.22f else 0.38f).compositeOver(scheme.background)
+        val ground = remember(scheme, dark, settings.pureBlack) {
+            if (dark && settings.pureBlack) scheme.background
+            else scheme.primaryContainer.copy(alpha = if (dark) 0.22f else 0.38f).compositeOver(scheme.background)
         }
         val plain = rememberGlassLook(scheme, settings.glass)
         val look = remember(plain, ground) {

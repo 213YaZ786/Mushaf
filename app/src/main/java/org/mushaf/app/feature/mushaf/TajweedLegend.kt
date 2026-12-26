@@ -27,6 +27,7 @@ import androidx.compose.ui.unit.dp
 import org.mushaf.app.feature.common.EvenRows
 import org.mushaf.app.ui.component.FloatingAction
 import org.mushaf.app.ui.component.FloatingPane
+import org.mushaf.app.ui.component.PageGutter
 import org.mushaf.app.ui.icon.AppIcons
 
 /**
@@ -53,7 +54,7 @@ private val RULES = listOf(
 @Composable
 fun TajweedLegend(dark: Boolean, onClose: () -> Unit) {
     Box(
-        Modifier.fillMaxWidth().navigationBarsPadding().padding(12.dp),
+        Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = PageGutter, vertical = 12.dp),
         contentAlignment = Alignment.BottomCenter
     ) {
         FloatingPane(shape = RoundedCornerShape(28.dp), modifier = Modifier.widthIn(max = 640.dp).fillMaxWidth()) {

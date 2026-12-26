@@ -115,9 +115,10 @@ internal object Curl {
  * The pager's pages turned as paper: the page held in place folds along
  * the finger and turns over the next, which waits beneath in the shadow
  * of the part lifted. Follows the finger; let go early, it falls back.
- * [grab] is where the finger took the page, as a fraction of its height.
+ * [light] is what the curve catches: white by day, the page's own ground by
+ * night. [grab] is where the finger took the page, as a fraction of its height.
  */
-internal fun Modifier.pageCurl(pager: PagerState, item: Int, paper: DrawScope.() -> Unit, grab: () -> Float): Modifier = this
+internal fun Modifier.pageCurl(pager: PagerState, item: Int, paper: DrawScope.() -> Unit, light: Color, grab: () -> Float): Modifier = this
     .zIndex(-item.toFloat())
     .graphicsLayer {
         // 0 at rest, 0 to 1 while this page turns away, -1 to 0 while it waits beneath.
@@ -128,13 +129,13 @@ internal fun Modifier.pageCurl(pager: PagerState, item: Int, paper: DrawScope.()
     .drawWithContent {
         val off = (pager.currentPage - item) + pager.currentPageOffsetFraction
         when {
-            off > 0f && off < 1f -> turning(Curl.fold(size.width, size.height, off, grab()), paper)
+            off > 0f && off < 1f -> turning(Curl.fold(size.width, size.height, off, grab()), paper, light)
             off < 0f && off > -1f -> beneath(Curl.fold(size.width, size.height, 1f + off, grab()))
             else -> drawContent()
         }
     }
 
-private fun androidx.compose.ui.graphics.drawscope.ContentDrawScope.turning(fold: Curl.Fold?, paper: DrawScope.() -> Unit) {
+private fun androidx.compose.ui.graphics.drawscope.ContentDrawScope.turning(fold: Curl.Fold?, paper: DrawScope.() -> Unit, light: Color) {
     if (fold == null) { drawContent(); return }
     val n = fold.normal
     val m = fold.at
@@ -166,14 +167,14 @@ private fun androidx.compose.ui.graphics.drawscope.ContentDrawScope.turning(fold
         drawRect(
             Brush.linearGradient(
                 0f to Color.Black.copy(alpha = 0.22f),
-                0.18f to Color.White.copy(alpha = 0.10f),
+                0.18f to light.copy(alpha = 0.10f),
                 0.6f to Color.Black.copy(alpha = 0.04f),
                 1f to Color.Transparent,
                 start = m,
                 end = m + n * (size.width * 0.45f)
             )
         )
-        drawRect(Brush.linearGradient(0f to Color.White.copy(alpha = 0.35f), 1f to Color.Transparent, start = m, end = m + n * (6f * density)))
+        drawRect(Brush.linearGradient(0f to light.copy(alpha = 0.35f), 1f to Color.Transparent, start = m, end = m + n * (6f * density)))
     }
 }
 

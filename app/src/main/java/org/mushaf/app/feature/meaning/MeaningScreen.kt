@@ -9,7 +9,6 @@ import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -69,6 +68,7 @@ import org.mushaf.app.ui.component.FloatingAction
 import org.mushaf.app.ui.component.FloatingFrame
 import org.mushaf.app.ui.component.FloatingPane
 import org.mushaf.app.ui.component.FloatingTop
+import org.mushaf.app.ui.component.PageGutter
 import org.mushaf.app.ui.component.ZoneSurface
 import org.mushaf.app.ui.component.rememberHaptics
 import org.mushaf.app.ui.icon.AppIcons
@@ -164,7 +164,7 @@ fun MeaningScreen(
         val inset = LocalReadableInset.current
         LazyColumn(
             state = list,
-            contentPadding = PaddingValues(top = padding.calculateTopPadding() + 8.dp, start = inset + 12.dp, end = inset + 12.dp, bottom = 24.dp),
+            contentPadding = PaddingValues(top = padding.calculateTopPadding() + 8.dp, start = inset + PageGutter, end = inset + PageGutter, bottom = 24.dp),
             verticalArrangement = Arrangement.spacedBy(if (airy) 18.dp else 10.dp),
             modifier = Modifier.fillMaxSize()
         ) {
@@ -173,7 +173,7 @@ fun MeaningScreen(
                 ZoneSurface(
                     shape = RoundedCornerShape(24.dp),
                     onClick = { haptics.tick(); showIntro = !showIntro },
-                    modifier = Modifier.fillMaxWidth().animateContentSize()
+                    modifier = Modifier.fillMaxWidth().animateContentSize(MaterialTheme.motionScheme.defaultSpatialSpec())
                 ) {
                     Column(Modifier.padding(18.dp)) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -218,28 +218,26 @@ fun MeaningScreen(
                             .combinedClickable(onClick = {}, onLongClick = { haptics.firm(); onOpenTafsir(row.key) })
                             .padding(if (airy) 22.dp else 18.dp)
                     ) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            // The reference gives way to the actions on a narrow phone.
-                            Box(Modifier.weight(1f)) {
-                                FloatingPane(shape = CircleShape) {
-                                    Text(
-                                        if (row.key.toString() in sajdat) "${row.key}, ۩ " + stringResource(R.string.sajdah) else row.key.toString(),
-                                        style = MaterialTheme.typography.labelLarge,
-                                        maxLines = 1,
-                                        overflow = TextOverflow.Ellipsis,
-                                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
-                                    )
+                        // The reference whole: on a narrow phone the actions go under it.
+                        FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalArrangement = Arrangement.spacedBy(8.dp), itemVerticalAlignment = Alignment.CenterVertically) {
+                            FloatingPane(shape = CircleShape) {
+                                Text(
+                                    if (row.key.toString() in sajdat) "${row.key}, ۩ " + stringResource(R.string.sajdah) else row.key.toString(),
+                                    style = MaterialTheme.typography.labelLarge,
+                                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
+                                )
+                            }
+                            Row {
+                                SmallAction(if (playingHere) AppIcons.Pause else AppIcons.Play, if (playingHere) stringResource(R.string.pause) else stringResource(R.string.play)) {
+                                    haptics.toggle(!playingHere)
+                                    if (playingHere) listen.toggle() else { voice.stop(); listen.playOnce(row.key) }
                                 }
+                                SmallAction(if (bookmarked) AppIcons.Bookmark else AppIcons.BookmarkOutline, if (bookmarked) stringResource(R.string.remove_bookmark) else stringResource(R.string.bookmark)) {
+                                    haptics.toggle(marks.toggleBookmark(row.key))
+                                }
+                                SmallAction(AppIcons.MenuBook, stringResource(R.string.tafsir)) { onOpenTafsir(row.key) }
+                                SmallAction(AppIcons.List, stringResource(R.string.show_in_mushaf)) { onOpenInMushaf(row.key) }
                             }
-                            SmallAction(if (playingHere) AppIcons.Pause else AppIcons.Play, if (playingHere) stringResource(R.string.pause) else stringResource(R.string.play)) {
-                                haptics.toggle(!playingHere)
-                                if (playingHere) listen.toggle() else { voice.stop(); listen.playOnce(row.key) }
-                            }
-                            SmallAction(if (bookmarked) AppIcons.Bookmark else AppIcons.BookmarkOutline, if (bookmarked) stringResource(R.string.remove_bookmark) else stringResource(R.string.bookmark)) {
-                                haptics.toggle(marks.toggleBookmark(row.key))
-                            }
-                            SmallAction(AppIcons.MenuBook, stringResource(R.string.tafsir)) { onOpenTafsir(row.key) }
-                            SmallAction(AppIcons.List, stringResource(R.string.show_in_mushaf)) { onOpenInMushaf(row.key) }
                         }
                         Spacer(Modifier.size(if (airy) 18.dp else 12.dp))
                         if (settings.wordByWord) {

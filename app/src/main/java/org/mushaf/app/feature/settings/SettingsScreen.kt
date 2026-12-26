@@ -262,54 +262,61 @@ fun SettingsScreen(onBack: () -> Unit, onOpenAbout: () -> Unit, onOpenTranslatio
             title = stringResource(R.string.riwayah),
             options = Riwayah.entries.map { it to "${it.label}, ${it.arabic}" },
             selected = settings.riwayah,
-            onSelect = { r -> scope.launch { riwayat.change(r) } },
-            onDismiss = { dialog = OpenDialog.NONE }
+            onPick = { r -> scope.launch { riwayat.change(r) } },
+            onDismiss = { dialog = OpenDialog.NONE },
+            cancel = stringResource(R.string.cancel)
         )
         OpenDialog.SCRIPT -> ChoiceDialog(
             title = stringResource(R.string.pages),
             options = Script.entries.filter { it.usable }.map { it to scriptLabel(it) },
             selected = settings.script,
-            onSelect = { s -> store.update { it.copy(script = s) } },
-            onDismiss = { dialog = OpenDialog.NONE }
+            onPick = { s -> store.update { it.copy(script = s) } },
+            onDismiss = { dialog = OpenDialog.NONE },
+            cancel = stringResource(R.string.cancel)
         )
         OpenDialog.THEME -> ChoiceDialog(
             title = stringResource(R.string.theme),
             options = ThemeMode.entries.map { it to themeLabel(it) },
             selected = settings.themeMode,
-            onSelect = { m -> store.update { it.copy(themeMode = m) } },
-            onDismiss = { dialog = OpenDialog.NONE }
+            onPick = { m -> store.update { it.copy(themeMode = m) } },
+            onDismiss = { dialog = OpenDialog.NONE },
+            cancel = stringResource(R.string.cancel)
         )
         OpenDialog.TEXT_SIZE -> ChoiceDialog(
             title = stringResource(R.string.text_size),
             options = TEXT_SCALES.map { it to textScaleLabel(it) },
             selected = settings.textScale,
-            onSelect = { s -> store.update { it.copy(textScale = s) } },
-            onDismiss = { dialog = OpenDialog.NONE }
+            onPick = { s -> store.update { it.copy(textScale = s) } },
+            onDismiss = { dialog = OpenDialog.NONE },
+            cancel = stringResource(R.string.cancel)
         )
         OpenDialog.UPDATES -> ChoiceDialog(
             title = stringResource(R.string.updates),
             options = UpdateMode.entries.map { it to updatesLabel(it) },
             selected = settings.updates,
-            onSelect = { mode ->
+            onPick = { mode ->
                 store.update { it.copy(updates = mode) }
                 // Installing needs Android's leave, asked when chosen.
                 if (mode == UpdateMode.INSTALL && !Updates.canInstall(context)) Updates.allowInstalls(context)
             },
-            onDismiss = { dialog = OpenDialog.NONE }
+            onDismiss = { dialog = OpenDialog.NONE },
+            cancel = stringResource(R.string.cancel)
         )
         OpenDialog.LANGUAGE -> if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) ChoiceDialog(
             title = stringResource(R.string.language),
             options = listOf("" to stringResource(R.string.language_system)) + APP_LANGUAGES,
             selected = AppLanguage.current(context),
-            onSelect = { tag -> dialog = OpenDialog.NONE; AppLanguage.set(context, tag) },
-            onDismiss = { dialog = OpenDialog.NONE }
+            onPick = { tag -> dialog = OpenDialog.NONE; AppLanguage.set(context, tag) },
+            onDismiss = { dialog = OpenDialog.NONE },
+            cancel = stringResource(R.string.cancel)
         )
         OpenDialog.SPACING -> ChoiceDialog(
             title = stringResource(R.string.spacing),
             options = listOf(true to stringResource(R.string.spacing_airy), false to stringResource(R.string.spacing_compact)),
             selected = settings.airy,
-            onSelect = { a -> store.update { it.copy(airy = a) } },
-            onDismiss = { dialog = OpenDialog.NONE }
+            onPick = { a -> store.update { it.copy(airy = a) } },
+            onDismiss = { dialog = OpenDialog.NONE },
+            cancel = stringResource(R.string.cancel)
         )
         OpenDialog.NONE -> Unit
     }
