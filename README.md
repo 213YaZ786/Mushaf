@@ -5,6 +5,8 @@
 The Quran as printed in Madinah, with its meaning, its recitation and help
 to learn it by heart. No account, no tracking, no ads.
 
+<img src="fastlane/metadata/android/en-US/images/demo.webp" width="270" alt="Mushaf filmed on a phone">
+
 ## What it does
 
 - The Madinah mushaf page by page, in the King Fahd Complex's own fonts,
